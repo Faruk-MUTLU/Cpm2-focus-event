@@ -1,1733 +1,1204 @@
 <!DOCTYPE html>
-<html lang="tr" class="dark">
+<html lang="tr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>CPM2 Focus Etkinliği — 60 Hediye Haritası</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    * { box-sizing: border-box; }
+    :root {
+      --bg: #0b0f17;
+      --panel: #111827;
+      --panel-2: #1f2937;
+      --border: #374151;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #3b82f6;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background-color: #09090b;
-      color: #f4f4f5;
-      -webkit-tap-highlight-color: transparent;
+      width: 100%; height: 100%; overflow: hidden;
+      background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      user-select: none; -webkit-user-select: none;
     }
-    /* Custom slim dark scrollbars */
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #18181b; }
-    ::-webkit-scrollbar-thumb { background: #3f3f46; border-radius: 9999px; }
-    ::-webkit-scrollbar-thumb:hover { background: #52525b; }
+    .app { display: flex; flex-direction: column; width: 100%; height: 100%; }
 
-    /* Custom range slider */
-    input[type="range"] {
-      -webkit-appearance: none;
-      appearance: none;
-      background: #27272a;
-      height: 6px;
-      border-radius: 9999px;
-      outline: none;
+    /* Üst Bar */
+    .topbar {
+      display: flex; align-items: center; gap: 8px; flex-wrap: nowrap;
+      padding: 8px 12px; background: var(--panel); border-bottom: 1px solid var(--border);
+      z-index: 30; overflow-x: auto; scrollbar-width: none;
     }
-    input[type="range"]::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 14px;
-      height: 14px;
-      border-radius: 9999px;
-      background: #38bdf8;
-      cursor: pointer;
-      border: 2px solid #09090b;
-      box-shadow: 0 0 0 1px rgba(56,189,248,0.4);
+    .topbar::-webkit-scrollbar { display: none; }
+    .icon-btn {
+      width: 36px; height: 36px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--panel-2); color: var(--text); cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+      font-size: 16px;
     }
-    input[type="range"]::-moz-range-thumb {
-      width: 14px;
-      height: 14px;
-      border-radius: 9999px;
-      background: #38bdf8;
-      cursor: pointer;
-      border: 2px solid #09090b;
+    .icon-btn:hover { background: #2d3748; }
+    .brand { display: flex; align-items: center; gap: 8px; flex-shrink: 0; margin-right: 4px; }
+    .brand-badge {
+      width: 32px; height: 32px; border-radius: 8px; background: var(--accent);
+      display: inline-flex; align-items: center; justify-content: center; font-size: 16px;
     }
-    #mapCanvas {
-      display: block;
-      width: 100%;
-      height: 100%;
-      touch-action: none;
-      cursor: grab;
+    .brand-title { font-size: 14px; font-weight: 700; line-height: 1.1; white-space: nowrap; }
+    .brand-sub { font-size: 11px; color: var(--muted); white-space: nowrap; }
+
+    .progress-wrap {
+      display: flex; align-items: center; gap: 8px; background: var(--panel-2);
+      border: 1px solid var(--border); border-radius: 10px; padding: 5px 10px; flex-shrink: 0;
     }
-    #mapCanvas:active {
-      cursor: grabbing;
+    .progress-text { font-size: 12px; white-space: nowrap; }
+    .progress-text b { color: var(--green); }
+    .progress-bar {
+      width: 72px; height: 6px; border-radius: 99px; background: #374151; overflow: hidden;
     }
+    .progress-fill { height: 100%; width: 0%; background: var(--green); transition: width 0.2s; }
+
+    .spacer { flex: 1; min-width: 8px; }
+    .btn {
+      height: 36px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--panel-2); color: var(--text); font-size: 13px; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+      white-space: nowrap; flex-shrink: 0;
+    }
+    .btn:hover { filter: brightness(1.1); }
+    .btn-blue { background: #0284c7; border-color: #0369a1; }
+    .btn-green { background: #059669; border-color: #047857; }
+    .btn-active { background: #374151; border-color: var(--accent); color: #93c5fd; }
+
+    /* Ana Alan */
+    .main { position: relative; flex: 1; display: flex; overflow: hidden; }
+
+    /* Sol Kenar Çubuğu */
+    .sidebar {
+      width: 290px; max-width: 82vw; height: 100%; background: var(--panel);
+      border-right: 1px solid var(--border); display: flex; flex-direction: column;
+      z-index: 25; transition: transform 0.2s ease, margin-left 0.2s ease;
+    }
+    .sidebar.closed { margin-left: -290px; }
+    @media (max-width: 768px) {
+      .sidebar { position: absolute; left: 0; top: 0; bottom: 0; box-shadow: 6px 0 24px rgba(0,0,0,0.5); }
+      .sidebar.closed { margin-left: 0; transform: translateX(-105%); }
+    }
+    .sidebar-head {
+      padding: 10px 12px; border-bottom: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .search-input {
+      width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text); font-size: 13px; outline: none;
+    }
+    .search-input:focus { border-color: var(--accent); }
+    .filter-row { display: flex; gap: 6px; }
+    .filter-chip {
+      flex: 1; padding: 5px 6px; border-radius: 7px; border: 1px solid var(--border);
+      background: var(--panel-2); color: var(--muted); font-size: 11px; font-weight: 600;
+      cursor: pointer; text-align: center;
+    }
+    .filter-chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .region-list { flex: 1; overflow-y: auto; padding: 8px; }
+    .region-card {
+      background: rgba(31, 41, 55, 0.55); border: 1px solid var(--border);
+      border-radius: 10px; margin-bottom: 8px; overflow: hidden;
+    }
+    .region-header {
+      display: flex; align-items: center; gap: 8px; padding: 8px 10px; cursor: pointer;
+    }
+    .region-header:hover { background: rgba(255,255,255,0.04); }
+    .region-dot { width: 11px; height: 11px; border-radius: 99px; flex-shrink: 0; }
+    .region-name { font-size: 13px; font-weight: 700; flex: 1; }
+    .region-count { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .region-zoom {
+      padding: 2px 7px; font-size: 11px; border-radius: 6px; border: 1px solid var(--border);
+      background: var(--panel); color: var(--text); cursor: pointer;
+    }
+    .region-zoom:hover { border-color: var(--accent); color: #93c5fd; }
+    .gift-items { border-top: 1px solid rgba(55,65,81,0.7); display: none; }
+    .region-card.open .gift-items { display: block; }
+    .gift-row {
+      display: flex; align-items: center; gap: 8px; padding: 7px 10px;
+      font-size: 12px; cursor: pointer; border-bottom: 1px solid rgba(55,65,81,0.35);
+    }
+    .gift-row:last-child { border-bottom: none; }
+    .gift-row:hover { background: rgba(59,130,246,0.12); }
+    .gift-row.collected { opacity: 0.55; text-decoration: line-through; }
+    .gift-chk { width: 15px; height: 15px; accent-color: var(--green); cursor: pointer; }
+    .gift-coord { font-size: 10px; color: var(--muted); margin-left: auto; font-family: monospace; }
+
+    /* Harita Tuvali */
+    .canvas-wrap { position: relative; flex: 1; overflow: hidden; background: #090d14; touch-action: none; }
+    canvas { display: block; width: 100%; height: 100%; cursor: grab; }
+    canvas:active { cursor: grabbing; }
+
+    /* Pusula */
+    .compass {
+      position: absolute; top: 12px; left: 12px; width: 52px; height: 52px;
+      border-radius: 999px; background: rgba(17,24,39,0.86); border: 1px solid var(--border);
+      display: grid; place-items: center; pointer-events: none; z-index: 10;
+      font-size: 10px; font-weight: 700; color: var(--muted);
+    }
+    .compass span { position: absolute; }
+    .compass .n { top: 4px; color: #f87171; }
+    .compass .s { bottom: 4px; }
+    .compass .w { left: 6px; }
+    .compass .e { right: 6px; }
+    .compass .c { font-size: 13px; color: var(--border); }
+
+    /* Alt Durum Çubuğu ve Kontroller */
+    .status-pill {
+      position: absolute; left: 12px; bottom: 12px; z-index: 10;
+      background: rgba(17,24,39,0.88); border: 1px solid var(--border);
+      border-radius: 999px; padding: 6px 12px; font-size: 12px; color: #d1d5db;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      pointer-events: none; max-width: calc(100% - 140px);
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .map-controls {
+      position: absolute; right: 12px; bottom: 12px; z-index: 10;
+      display: flex; gap: 6px; align-items: center;
+    }
+    .ctrl-btn {
+      height: 36px; min-width: 36px; padding: 0 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: rgba(17,24,39,0.92); color: var(--text);
+      font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .ctrl-btn:hover { background: var(--panel-2); }
+
+    /* Kalibrasyon Paneli */
+    .cal-panel {
+      position: absolute; top: 12px; right: 12px; width: 310px; max-width: calc(100% - 24px);
+      max-height: calc(100% - 70px); overflow-y: auto;
+      background: rgba(17,24,39,0.96); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px; z-index: 20; display: none;
+      box-shadow: 0 14px 32px rgba(0,0,0,0.55);
+    }
+    .cal-panel.open { display: block; }
+    .cal-title {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 14px; font-weight: 700; margin-bottom: 6px;
+    }
+    .cal-desc { font-size: 12px; color: var(--muted); line-height: 1.4; margin-bottom: 12px; }
+    .cal-group { margin-bottom: 12px; }
+    .cal-label {
+      display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 5px;
+    }
+    .cal-val { font-family: monospace; color: #60a5fa; font-weight: 700; }
+    .cal-slider-row { display: flex; align-items: center; gap: 6px; }
+    .nudge-btn {
+      width: 28px; height: 28px; border-radius: 7px; border: 1px solid var(--border);
+      background: var(--panel-2); color: var(--text); font-weight: 700; cursor: pointer;
+      flex-shrink: 0;
+    }
+    .nudge-btn:hover { background: #374151; }
+    .cal-slider { flex: 1; accent-color: var(--accent); cursor: pointer; }
+    .cal-check {
+      display: flex; align-items: center; gap: 8px; font-size: 12px;
+      margin: 8px 0 12px; cursor: pointer;
+    }
+    .cal-actions { display: flex; gap: 8px; margin-top: 8px; }
+    .cal-actions button { flex: 1; height: 32px; font-size: 12px; justify-content: center; }
+
+    /* Hediye Bilgi Kartı */
+    .info-card {
+      position: absolute; left: 50%; bottom: 60px; transform: translateX(-50%);
+      width: 320px; max-width: calc(100% - 24px); z-index: 18;
+      background: rgba(17,24,39,0.96); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px; display: none;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.6);
+    }
+    .info-card.open { display: block; }
+    .info-top { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .info-badge {
+      padding: 3px 8px; border-radius: 99px; font-size: 11px; font-weight: 700; color: #fff;
+    }
+    .info-title { font-size: 15px; font-weight: 700; flex: 1; }
+    .info-close {
+      background: none; border: none; color: var(--muted); font-size: 18px; cursor: pointer;
+    }
+    .info-coords {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px;
+    }
+    .coord-box {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
+      padding: 6px; text-align: center;
+    }
+    .coord-box small { display: block; font-size: 10px; color: var(--muted); }
+    .coord-box b { font-size: 12px; font-family: monospace; }
+    .info-tip {
+      font-size: 12px; padding: 7px 9px; border-radius: 8px; margin-bottom: 10px;
+      background: rgba(245,158,11,0.14); border: 1px solid rgba(245,158,11,0.35); color: #fcd34d;
+    }
+    .info-btn {
+      width: 100%; height: 36px; border-radius: 9px; border: none; font-weight: 700;
+      font-size: 13px; cursor: pointer; color: #fff; background: var(--green);
+    }
+    .info-btn.done { background: #4b5563; }
   </style>
 </head>
-<body class="flex flex-col h-screen w-screen bg-zinc-950 text-zinc-100 select-none">
-
-  <!-- TOP NAVIGATION BAR -->
-  <header class="h-14 shrink-0 bg-zinc-900/95 border-b border-zinc-800 px-3 sm:px-4 flex items-center justify-between gap-2 z-30 backdrop-blur">
-    <div class="flex items-center gap-2.5 min-w-0">
-      <!-- Mobile sidebar toggle -->
-      <button id="btnToggleSidebar" class="lg:hidden p-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 transition" title="Menüyü Aç/Kapat" aria-label="Menüyü Aç/Kapat">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
-      </button>
-      <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-sky-500/20 shrink-0">
-        <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 12v8a2 2 0 01-2 2H6a2 2 0 01-2-2v-8m16 0H4m16 0l-1.5-4.5A2 2 0 0016.6 6H7.4a2 2 0 00-1.9 1.5L4 12m8-6v16m0-16c-1.5-2.5-5-2.5-5 0s3.5 0 5 0zm0 0c1.5-2.5 5-2.5 5 0s-3.5 0-5 0z"/></svg>
-      </div>
-      <div class="truncate">
-        <h1 class="text-sm sm:text-base font-bold tracking-tight text-white truncate">CPM2 Focus Etkinliği — 60 Hediye Haritası</h1>
-        <div class="hidden sm:flex items-center gap-2 text-[11px] text-zinc-400">
-          <span>15 Bölge • Kesin Unity (X, Y, Z) Koordinatları</span>
-        </div>
+<body>
+<div class="app">
+  <header class="topbar">
+    <button class="icon-btn" id="toggleSidebarBtn" title="Bölgeler Menüsü">☰</button>
+    <div class="brand">
+      <div class="brand-badge">🎁</div>
+      <div>
+        <div class="brand-title">CPM2 Focus Haritası</div>
+        <div class="brand-sub">15 Bölge • 60 Hediye</div>
       </div>
     </div>
 
-    <!-- Progress Bar (Desktop & Tablet) -->
-    <div class="hidden md:flex items-center gap-3 bg-zinc-950/70 border border-zinc-800 rounded-xl px-3 py-1.5">
-      <div class="flex flex-col gap-1 min-w-[140px]">
-        <div class="flex items-center justify-between text-xs font-semibold">
-          <span class="text-zinc-300">İlerleme</span>
-          <span id="progressTextTop" class="text-emerald-400">0 / 60 Toplandı</span>
-        </div>
-        <div class="w-full h-1.5 bg-zinc-800 rounded-full overflow-hidden">
-          <div id="progressBarTop" class="h-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-300" style="width: 0%"></div>
-        </div>
-      </div>
-      <button id="btnResetProgressTop" class="p-1.5 rounded-lg text-zinc-400 hover:text-rose-400 hover:bg-zinc-800 transition" title="İlerlemeyi Sıfırla">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-      </button>
+    <div class="progress-wrap">
+      <div class="progress-text">İlerleme: <b id="progText">0 / 60</b></div>
+      <div class="progress-bar"><div class="progress-fill" id="progFill"></div></div>
+      <button class="icon-btn" id="resetProgressBtn" style="width:26px;height:26px;font-size:13px;" title="İlerlemeyi Sıfırla">↺</button>
     </div>
 
-    <!-- Action Buttons -->
-    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-      <input type="file" id="mapFileInput" accept="image/*" class="hidden" />
-      <button id="btnUploadMap" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs sm:text-sm font-semibold shadow-md shadow-sky-600/20 transition">
-        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-        <span class="hidden sm:inline">Tam_Harita.jpg Yükle</span>
-        <span class="sm:hidden">Harita</span>
-      </button>
+    <div class="spacer"></div>
 
-      <button id="btnToggleCalib" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-200 text-xs sm:text-sm font-medium transition" title="Hizalama Ayarı">
-        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
-        <span class="hidden md:inline">Hizalama Ayarı</span>
-      </button>
-
-      <button id="btnExportPng" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold shadow-md shadow-emerald-600/20 transition" title="Yüksek Çözünürlüklü PNG İndir">
-        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-        <span class="hidden sm:inline">PNG İndir</span>
-      </button>
-    </div>
+    <input type="file" id="fileInput" accept="image/*" hidden />
+    <button class="btn btn-blue" id="uploadBtn">🖼 Tam_Harita.jpg Yükle</button>
+    <button class="btn" id="calBtn">⚙ Hizalama Ayarı</button>
+    <button class="btn btn-green" id="exportPngBtn">⬇ PNG İndir</button>
   </header>
 
-  <!-- MAIN CONTENT AREA -->
-  <div class="flex flex-1 min-h-0 relative overflow-hidden">
-
-    <!-- MOBILE BACKDROP -->
-    <div id="sidebarBackdrop" class="fixed inset-0 bg-black/60 z-20 hidden lg:hidden backdrop-blur-xs"></div>
-
-    <!-- LEFT SIDEBAR -->
-    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 top-14 lg:top-0 w-80 max-w-[85vw] bg-zinc-900 border-r border-zinc-800 flex flex-col z-30 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out">
-      <!-- Mobile Progress Bar -->
-      <div class="md:hidden p-3 border-b border-zinc-800 bg-zinc-950/50 flex items-center justify-between gap-3">
-        <div class="flex-1">
-          <div class="flex justify-between text-xs font-semibold mb-1">
-            <span class="text-zinc-300">İlerleme</span>
-            <span id="progressTextMobile" class="text-emerald-400">0 / 60 Toplandı</span>
-          </div>
-          <div class="w-full h-1.5 bg-zinc-800 rounded-full overflow-hidden">
-            <div id="progressBarMobile" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
-          </div>
-        </div>
-        <button id="btnResetProgressMobile" class="p-2 rounded-lg bg-zinc-800 text-zinc-400 hover:text-rose-400" title="İlerlemeyi Sıfırla">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-        </button>
-      </div>
-
-      <!-- Search & Filter Controls -->
-      <div class="p-3 border-b border-zinc-800 space-y-2.5">
-        <div class="relative">
-          <svg class="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-          <input id="searchInput" type="text" placeholder="Bölge veya hediye # ara (örn: Desert, 14)..." class="w-full pl-9 pr-8 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-xs sm:text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-sky-500 transition" />
-          <button id="btnClearSearch" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-200">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-          </button>
-        </div>
-
-        <div class="flex items-center justify-between gap-2">
-          <label class="flex items-center gap-2 text-xs text-zinc-300 cursor-pointer">
-            <input id="chkHideCollected" type="checkbox" class="rounded bg-zinc-800 border-zinc-700 text-emerald-500 focus:ring-0" />
-            <span>Toplananları Gizle</span>
-          </label>
-          <button id="btnShowAllRegions" class="text-xs font-medium text-sky-400 hover:text-sky-300 transition hidden">
-            Tüm Bölgeler
-          </button>
+  <div class="main">
+    <aside class="sidebar closed" id="sidebar">
+      <div class="sidebar-head">
+        <input type="text" class="search-input" id="searchInput" placeholder="Bölge veya hediye ara..." />
+        <div class="filter-row">
+          <button class="filter-chip active" data-filter="all">Tümü (60)</button>
+          <button class="filter-chip" data-filter="todo">Kalan</button>
+          <button class="filter-chip" data-filter="done">Toplanan</button>
         </div>
       </div>
-
-      <!-- Sidebar Tabs: Regions vs Gifts -->
-      <div class="flex border-b border-zinc-800 text-xs font-semibold">
-        <button id="tabRegions" class="flex-1 py-2.5 text-center border-b-2 border-sky-500 text-sky-400 bg-zinc-900/50 transition">Bölgeler (15)</button>
-        <button id="tabGifts" class="flex-1 py-2.5 text-center border-b-2 border-transparent text-zinc-400 hover:text-zinc-200 transition">Hediye Listesi (60)</button>
-      </div>
-
-      <!-- List Container -->
-      <div id="sidebarList" class="flex-1 overflow-y-auto p-2 space-y-1"></div>
-
-      <!-- Sidebar Footer Tip -->
-      <div class="p-2.5 border-t border-zinc-800 bg-zinc-950/60 text-[11px] text-zinc-400 flex items-center justify-between">
-        <span>İpucu: Harita resmini tuvale sürükleyip bırakabilirsin.</span>
-      </div>
+      <div class="region-list" id="regionList"></div>
     </aside>
 
-    <!-- MAP VIEWPORT -->
-    <main id="viewportContainer" class="flex-1 relative bg-zinc-950 overflow-hidden">
+    <div class="canvas-wrap" id="canvasWrap">
       <canvas id="mapCanvas"></canvas>
 
-      <!-- Drag & Drop Overlay -->
-      <div id="dropOverlay" class="hidden absolute inset-0 bg-sky-950/80 border-4 border-dashed border-sky-400 z-40 flex flex-col items-center justify-center pointer-events-none backdrop-blur-sm">
-        <svg class="w-14 h-14 text-sky-300 mb-3" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
-        <p class="text-lg font-bold text-white">Tam_Harita.jpg dosyasını buraya bırak</p>
-        <p class="text-sm text-sky-200 mt-1">Otomatik olarak 60 hediye koordinatına hizalanacaktır</p>
+      <div class="compass">
+        <span class="n">K</span><span class="s">G</span>
+        <span class="w">B</span><span class="e">D</span>
+        <span class="c">+</span>
       </div>
 
-      <!-- Active Region Filter Banner -->
-      <div id="regionBanner" class="hidden absolute top-3 left-1/2 -translate-x-1/2 z-10 flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-zinc-900/90 border border-zinc-700 shadow-lg backdrop-blur text-xs font-semibold">
-        <span id="regionBannerDot" class="w-2.5 h-2.5 rounded-full"></span>
-        <span id="regionBannerText" class="text-white"></span>
-        <button id="btnClearRegionBanner" class="ml-1 text-zinc-400 hover:text-white" title="Filtreyi Kaldır">✕</button>
+      <div class="status-pill" id="statusPill">X: 0 | Z: 0 • Harita yükleniyor...</div>
+
+      <div class="map-controls">
+        <button class="ctrl-btn" id="zoomOutBtn" title="Uzaklaştır">−</button>
+        <button class="ctrl-btn" id="zoomInBtn" title="Yakınlaştır">+</button>
+        <button class="ctrl-btn" id="fitAllBtn">Tüm Harita</button>
       </div>
 
-      <!-- Bottom-Left Coordinates & Status Pill -->
-      <div class="absolute bottom-3 left-3 z-10 hidden sm:flex items-center gap-3 px-3 py-1.5 rounded-xl bg-zinc-900/85 border border-zinc-800 backdrop-blur text-xs text-zinc-300 pointer-events-none">
-        <span id="cursorCoords" class="font-mono text-[11px] text-zinc-400">X: 0 | Z: 0</span>
-        <span class="text-zinc-700">•</span>
-        <span id="bgStatusText" class="text-[11px] text-zinc-400">Arka Plan: Izgara</span>
-      </div>
-
-      <!-- Bottom-Right Zoom Controls -->
-      <div class="absolute bottom-3 right-3 z-10 flex flex-col gap-1.5">
-        <button id="btnZoomIn" class="w-10 h-10 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-700 text-zinc-100 flex items-center justify-center shadow-lg backdrop-blur transition font-bold text-lg" title="Yakınlaştır">+</button>
-        <button id="btnZoomOut" class="w-10 h-10 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-700 text-zinc-100 flex items-center justify-center shadow-lg backdrop-blur transition font-bold text-lg" title="Uzaklaştır">−</button>
-        <button id="btnFitAll" class="px-2.5 h-10 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-700 text-zinc-200 flex items-center justify-center shadow-lg backdrop-blur transition text-xs font-semibold" title="Tüm Haritayı Göster">Tüm Harita</button>
-      </div>
-
-      <!-- FLOATING GIFT INFO CARD -->
-      <div id="giftInfoCard" class="hidden absolute bottom-16 sm:bottom-14 left-3 right-3 sm:right-auto sm:w-80 z-20 rounded-2xl bg-zinc-900/95 border border-zinc-700 shadow-2xl backdrop-blur p-4 transition-all">
-        <div class="flex items-start justify-between gap-2">
-          <div class="flex items-center gap-2.5">
-            <span id="infoPinBadge" class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-extrabold text-white shadow-inner shrink-0">#1</span>
-            <div>
-              <h3 id="infoTitle" class="text-sm font-bold text-white leading-tight">MainCity #1</h3>
-              <p id="infoObjName" class="text-[11px] text-zinc-400 font-mono">NewYearGift</p>
-            </div>
-          </div>
-          <button id="btnCloseInfo" class="p-1 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800 transition">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-          </button>
+      <!-- Hizalama Ayarı Paneli -->
+      <div class="cal-panel" id="calPanel">
+        <div class="cal-title">
+          <span>Hizalama Ayarı</span>
+          <button class="info-close" id="closeCalBtn">✕</button>
+        </div>
+        <div class="cal-desc">
+          Tam_Harita.jpg için kalıcı ön kalibrasyon (u0: 0.7270, v0: 0.4280) otomatik uygulanır.
         </div>
 
-        <div class="mt-3 grid grid-cols-3 gap-1.5 text-center">
-          <div class="bg-zinc-950/80 border border-zinc-800 rounded-lg py-1.5 px-1">
-            <div class="text-[10px] text-zinc-500 font-semibold">X (Doğu/Batı)</div>
-            <div id="infoX" class="text-xs font-mono font-semibold text-zinc-200 mt-0.5">0</div>
-          </div>
-          <div class="bg-zinc-950/80 border border-zinc-800 rounded-lg py-1.5 px-1">
-            <div class="text-[10px] text-zinc-500 font-semibold">Y (Yükseklik)</div>
-            <div id="infoY" class="text-xs font-mono font-semibold text-amber-300 mt-0.5">0</div>
-          </div>
-          <div class="bg-zinc-950/80 border border-zinc-800 rounded-lg py-1.5 px-1">
-            <div class="text-[10px] text-zinc-500 font-semibold">Z (Kuzey/Güney)</div>
-            <div id="infoZ" class="text-xs font-mono font-semibold text-zinc-200 mt-0.5">0</div>
+        <div class="cal-group">
+          <div class="cal-label"><span>Yatay Kaydır (u0)</span><span class="cal-val" id="valU0">0.7270</span></div>
+          <div class="cal-slider-row">
+            <button class="nudge-btn" data-key="u0" data-step="-0.001">−</button>
+            <input type="range" class="cal-slider" id="slU0" min="0.50" max="0.95" step="0.0005" />
+            <button class="nudge-btn" data-key="u0" data-step="0.001">+</button>
           </div>
         </div>
 
-        <div id="infoHeightBadge" class="mt-2.5 px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-2"></div>
-
-        <button id="btnToggleCollect" class="mt-3 w-full py-2.5 px-3 rounded-xl font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 transition shadow-md">
-          <span id="btnToggleCollectText">Toplandı Olarak İşaretle</span>
-        </button>
-      </div>
-
-      <!-- FLOATING CALIBRATION PANEL -->
-      <div id="calibPanel" class="hidden absolute top-3 right-3 w-80 max-w-[calc(100vw-24px)] max-h-[calc(100%-80px)] overflow-y-auto z-20 rounded-2xl bg-zinc-900/95 border border-zinc-700 shadow-2xl backdrop-blur p-4 space-y-3">
-        <div class="flex items-center justify-between border-b border-zinc-800 pb-2">
-          <div class="flex items-center gap-2">
-            <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
-            <h3 class="text-sm font-bold text-white">Hizalama Ayarı</h3>
-          </div>
-          <button id="btnCloseCalib" class="p-1 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800">✕</button>
-        </div>
-
-        <p class="text-[11px] text-zinc-400 leading-relaxed">
-          <code class="text-sky-300">Tam_Harita.jpg</code> için ön kalibrasyon otomatik uygulanır. İnce ayar gerekiyorsa kaydırıcıları veya okları kullan.
-        </p>
-
-        <!-- u0 -->
-        <div class="space-y-1">
-          <div class="flex justify-between text-xs">
-            <span class="text-zinc-300 font-medium">Yatay Kaydır (u0)</span>
-            <span id="valU0" class="font-mono text-sky-400">0.7330</span>
-          </div>
-          <div class="flex items-center gap-1.5">
-            <button data-nudge="u0" data-delta="-0.002" class="px-2 py-0.5 rounded bg-zinc-800 hover:bg-zinc-700 text-xs font-bold">−</button>
-            <input id="rngU0" type="range" min="0.2" max="1.2" step="0.0005" value="0.733" class="flex-1" />
-            <button data-nudge="u0" data-delta="0.002" class="px-2 py-0.5 rounded bg-zinc-800 hover:bg-zinc-700 text-xs font-bold">+</button>
+        <div class="cal-group">
+          <div class="cal-label"><span>Dikey Kaydır (v0)</span><span class="cal-val" id="valV0">0.4280</span></div>
+          <div class="cal-slider-row">
+            <button class="nudge-btn" data-key="v0" data-step="-0.001">−</button>
+            <input type="range" class="cal-slider" id="slV0" min="0.20" max="0.70" step="0.0005" />
+            <button class="nudge-btn" data-key="v0" data-step="0.001">+</button>
           </div>
         </div>
 
-        <!-- v0 -->
-        <div class="space-y-1">
-          <div class="flex justify-between text-xs">
-            <span class="text-zinc-300 font-medium">Dikey Kaydır (v0)</span>
-            <span id="valV0" class="font-mono text-sky-400">0.4360</span>
-          </div>
-          <div class="flex items-center gap-1.5">
-            <button data-nudge="v0" data-delta="-0.002" class="px-2 py-0.5 rounded bg-zinc-800 hover:bg-zinc-700 text-xs font-bold">−</button>
-            <input id="rngV0" type="range" min="0.1" max="0.9" step="0.0005" value="0.436" class="flex-1" />
-            <button data-nudge="v0" data-delta="0.002" class="px-2 py-0.5 rounded bg-zinc-800 hover:bg-zinc-700 text-xs font-bold">+</button>
-          </div>
-        </div>
-
-        <!-- Lock Aspect Ratio -->
-        <label class="flex items-center gap-2 text-xs text-zinc-200 cursor-pointer pt-1">
-          <input id="chkLockRatio" type="checkbox" checked class="rounded bg-zinc-800 border-zinc-700 text-sky-500 focus:ring-0" />
+        <label class="cal-check">
+          <input type="checkbox" id="lockRatio" checked />
           <span>Oranı Kilitle (scaleX = scaleZ)</span>
         </label>
 
-        <!-- scaleX -->
-        <div class="space-y-1">
-          <div class="flex justify-between text-xs">
-            <span class="text-zinc-300 font-medium">Yatay Ölçek (scaleX)</span>
-            <span id="valScaleX" class="font-mono text-sky-400">0.00003744</span>
-          </div>
-          <div class="flex items-center gap-1.5">
-            <button data-nudge="scaleX" data-delta="-0.0000002" class="px-2 py-0.5 rounded bg-zinc-800 hover:bg-zinc-700 text-xs font-bold">−</button>
-            <input id="rngScaleX" type="range" min="0.000015" max="0.000080" step="0.00000005" value="0.00003744" class="flex-1" />
-            <button data-nudge="scaleX" data-delta="0.0000002" class="px-2 py-0.5 rounded bg-zinc-800 hover:bg-zinc-700 text-xs font-bold">+</button>
+        <div class="cal-group">
+          <div class="cal-label"><span>Yatay Ölçek (scaleX)</span><span class="cal-val" id="valSX">0.0000370</span></div>
+          <div class="cal-slider-row">
+            <button class="nudge-btn" data-key="scaleX" data-step="-0.0000002">−</button>
+            <input type="range" class="cal-slider" id="slSX" min="0.000020" max="0.000060" step="0.0000001" />
+            <button class="nudge-btn" data-key="scaleX" data-step="0.0000002">+</button>
           </div>
         </div>
 
-        <!-- scaleZ -->
-        <div class="space-y-1">
-          <div class="flex justify-between text-xs">
-            <span class="text-zinc-300 font-medium">Dikey Ölçek (scaleZ)</span>
-            <span id="valScaleZ" class="font-mono text-sky-400">0.00003744</span>
-          </div>
-          <div class="flex items-center gap-1.5">
-            <button data-nudge="scaleZ" data-delta="-0.0000002" class="px-2 py-0.5 rounded bg-zinc-800 hover:bg-zinc-700 text-xs font-bold">−</button>
-            <input id="rngScaleZ" type="range" min="0.000015" max="0.000080" step="0.00000005" value="0.00003744" class="flex-1" />
-            <button data-nudge="scaleZ" data-delta="0.0000002" class="px-2 py-0.5 rounded bg-zinc-800 hover:bg-zinc-700 text-xs font-bold">+</button>
+        <div class="cal-group" id="groupSZ">
+          <div class="cal-label"><span>Dikey Ölçek (scaleZ)</span><span class="cal-val" id="valSZ">0.0000370</span></div>
+          <div class="cal-slider-row">
+            <button class="nudge-btn" data-key="scaleZ" data-step="-0.0000002">−</button>
+            <input type="range" class="cal-slider" id="slSZ" min="0.000020" max="0.000060" step="0.0000001" />
+            <button class="nudge-btn" data-key="scaleZ" data-step="0.0000002">+</button>
           </div>
         </div>
 
-        <div class="border-t border-zinc-800 pt-2.5 space-y-2.5">
-          <!-- Opacity -->
-          <div class="space-y-1">
-            <div class="flex justify-between text-xs">
-              <span class="text-zinc-300 font-medium">Harita Opaklığı</span>
-              <span id="valOpacity" class="font-mono text-zinc-400">90%</span>
-            </div>
-            <input id="rngOpacity" type="range" min="0.1" max="1" step="0.05" value="0.9" class="w-full" />
-          </div>
-
-          <!-- Pin Size -->
-          <div class="space-y-1">
-            <div class="flex justify-between text-xs">
-              <span class="text-zinc-300 font-medium">İğne Boyutu</span>
-              <span id="valPinSize" class="font-mono text-zinc-400">12 px</span>
-            </div>
-            <input id="rngPinSize" type="range" min="8" max="20" step="1" value="12" class="w-full" />
-          </div>
+        <div class="cal-actions">
+          <button class="btn" id="resetCalBtn">Varsayılana Sıfırla</button>
         </div>
-
-        <button id="btnResetCalib" class="w-full py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-xs font-semibold text-zinc-200 transition">
-          Varsayılana Sıfırla
-        </button>
       </div>
-    </main>
-  </div>
 
-  <!-- TOAST NOTIFICATION -->
-  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl bg-zinc-900 border border-zinc-700 text-xs sm:text-sm font-medium text-white shadow-2xl opacity-0 pointer-events-none transition-opacity duration-200"></div>
-
-  <!-- INLINE CONFIRMATION MODAL (No native confirm/alert) -->
-  <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-zinc-900 border border-zinc-700 rounded-2xl max-w-sm w-full p-5 shadow-2xl">
-      <h3 class="text-base font-bold text-white">İlerlemeyi Sıfırla</h3>
-      <p class="text-xs sm:text-sm text-zinc-400 mt-2">Toplandı olarak işaretlediğin tüm hediyelerin kaydı silinecek. Devam etmek istiyor musun?</p>
-      <div class="mt-4 flex justify-end gap-2">
-        <button id="btnCancelReset" class="px-3.5 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs sm:text-sm font-medium text-zinc-200 transition">Vazgeç</button>
-        <button id="btnConfirmReset" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-xs sm:text-sm font-semibold text-white transition">Evet, Sıfırla</button>
+      <!-- Seçili Hediye Bilgi Kartı -->
+      <div class="info-card" id="infoCard">
+        <div class="info-top">
+          <span class="info-badge" id="infoRegion">MainCity</span>
+          <div class="info-title" id="infoTitle">Hediye #1</div>
+          <button class="info-close" id="closeInfoBtn">✕</button>
+        </div>
+        <div class="info-coords">
+          <div class="coord-box"><small>X</small><b id="infoX">0</b></div>
+          <div class="coord-box"><small>Y (Yükseklik)</small><b id="infoY">0</b></div>
+          <div class="coord-box"><small>Z</small><b id="infoZ">0</b></div>
+        </div>
+        <div class="info-tip" id="infoTip"></div>
+        <button class="info-btn" id="infoToggleBtn">Toplandı Olarak İşaretle</button>
       </div>
     </div>
   </div>
+</div>
 
-  <script>
-    // =========================================================================
-    // 1. EXACT DATASET OF ALL 60 GIFTS ACROSS 15 REGIONS
-    // =========================================================================
-    const REGIONS = [
-      { id: "MainCity",        name: "MainCity",        color: "#ef4444" },
-      { id: "Desert",          name: "Desert",          color: "#f59e0b" },
-      { id: "Italy",           name: "Italy",           color: "#10b981" },
-      { id: "JapanSuburban",   name: "JapanSuburban",   color: "#ec4899" },
-      { id: "Mountain",        name: "Mountain",        color: "#8b5cf6" },
-      { id: "Offroad2",        name: "Offroad2",        color: "#a855f7" },
-      { id: "City2",           name: "City2",           color: "#3b82f6" },
-      { id: "Island",          name: "Island",          color: "#06b6d4" },
-      { id: "Tropics",         name: "Tropics",         color: "#14b8a6" },
-      { id: "Highway2",        name: "Highway2",        color: "#eab308" },
-      { id: "JapanSerpantine", name: "JapanSerpantine", color: "#f43f5e" },
-      { id: "RaceTrack",       name: "RaceTrack",       color: "#f97316" },
-      { id: "StraightRoad",    name: "StraightRoad",    color: "#84cc16" },
-      { id: "Road1",           name: "Road1",           color: "#6366f1" },
-      { id: "Road2",           name: "Road2",           color: "#0ea5e9" }
-    ];
+<script>
+(() => {
+  // === KALICI VARSAYILAN KALİBRASYON ===
+  const DEFAULT_CAL = {
+    u0: 0.7270,
+    v0: 0.4280,
+    scaleX: 0.0000370,
+    scaleZ: 0.0000370,
+    lockRatio: true
+  };
 
-    const REGION_MAP = Object.fromEntries(REGIONS.map(r => [r.id, r]));
+  const REGION_META = {
+    MainCity:        { label: "MainCity",        color: "#ef4444" },
+    City2:           { label: "City2",           color: "#f97316" },
+    Desert:          { label: "Desert",          color: "#eab308" },
+    Highway2:        { label: "Highway2",        color: "#84cc16" },
+    Island:          { label: "Island",          color: "#06b6d4" },
+    Italy:           { label: "Italy",           color: "#10b981" },
+    JapanSerpantine: { label: "JapanSerpantine", color: "#ec4899" },
+    JapanSuburban:   { label: "JapanSuburban",   color: "#f43f5e" },
+    Mountain:        { label: "Mountain",        color: "#8b5cf6" },
+    Offroad2:        { label: "Offroad2",        color: "#a855f7" },
+    RaceTrack:       { label: "RaceTrack",       color: "#3b82f6" },
+    Road1:           { label: "Road1",           color: "#0ea5e9" },
+    Road2:           { label: "Road2",           color: "#14b8a6" },
+    StraightRoad:    { label: "StraightRoad",    color: "#6366f1" },
+    Tropics:         { label: "Tropics",         color: "#22c55e" }
+  };
 
-    const GIFTS = [
-      // 1. MainCity (9)
-      { id: 1,  region: "MainCity", obj: "NewYearGift",     x: -1065.455, y: 31.744,  z: -2565.905 },
-      { id: 2,  region: "MainCity", obj: "NewYearGift (1)", x: -1216.423, y: 6.435,   z: -2659.263 },
-      { id: 3,  region: "MainCity", obj: "NewYearGift (2)", x: -913.590,  y: 1.782,   z: -2289.729 },
-      { id: 4,  region: "MainCity", obj: "NewYearGift (3)", x: -1410.036, y: 7.659,   z: -2115.856 },
-      { id: 5,  region: "MainCity", obj: "NewYearGift (4)", x: -1619.937, y: 19.195,  z: -2264.642 },
-      { id: 6,  region: "MainCity", obj: "NewYearGift (5)", x: -2133.328, y: 9.690,   z: -1982.549 },
-      { id: 7,  region: "MainCity", obj: "NewYearGift (6)", x: -1913.713, y: 0.430,   z: -2170.368 },
-      { id: 8,  region: "MainCity", obj: "NewYearGift (7)", x: -1681.381, y: 1.370,   z: -2923.813 },
-      { id: 9,  region: "MainCity", obj: "NewYearGift (8)", x: -1997.358, y: 1.470,   z: -2403.820 },
+  // === 60 HEDİYENİN KESİN UNITY (X, Y, Z) KOORDİNATLARI ===
+  const RAW_GIFTS = [
+    // MainCity (9)
+    { region: "MainCity", num: 1, rawName: "NewYearGift",     x: -1065.455, y: 31.74401,  z: -2565.905 },
+    { region: "MainCity", num: 2, rawName: "NewYearGift (1)", x: -1216.423, y: 6.435251,  z: -2659.263 },
+    { region: "MainCity", num: 3, rawName: "NewYearGift (2)", x: -913.5903, y: 1.781641,  z: -2289.729 },
+    { region: "MainCity", num: 4, rawName: "NewYearGift (3)", x: -1410.036, y: 7.659389,  z: -2115.856 },
+    { region: "MainCity", num: 5, rawName: "NewYearGift (4)", x: -1619.937, y: 19.19511,  z: -2264.642 },
+    { region: "MainCity", num: 6, rawName: "NewYearGift (5)", x: -2133.328, y: 9.69,      z: -1982.549 },
+    { region: "MainCity", num: 7, rawName: "NewYearGift (6)", x: -1913.713, y: 0.4300001, z: -2170.368 },
+    { region: "MainCity", num: 8, rawName: "NewYearGift (7)", x: -1681.381, y: 1.369998,  z: -2923.813 },
+    { region: "MainCity", num: 9, rawName: "NewYearGift (8)", x: -1997.358, y: 1.47,      z: -2403.82 },
+    // City2 (4)
+    { region: "City2", num: 1, rawName: "NewYearGift",     x: -15332.26, y: 11.43514, z: -2323.284 },
+    { region: "City2", num: 2, rawName: "NewYearGift (1)", x: -16486.07, y: 18.88359, z: -2322.116 },
+    { region: "City2", num: 3, rawName: "NewYearGift (2)", x: -16400.57, y: 11.17675, z: -726.7621 },
+    { region: "City2", num: 4, rawName: "NewYearGift (3)", x: -16736.63, y: 20.40067, z: -1844.754 },
+    // Desert (6)
+    { region: "Desert", num: 1, rawName: "NewYearGift",     x: 1629.69,  y: -0.0206642, z: -1549.42 },
+    { region: "Desert", num: 2, rawName: "NewYearGift (1)", x: 3769.018, y: 4.044696,   z: -741.6111 },
+    { region: "Desert", num: 3, rawName: "NewYearGift (2)", x: 4254.833, y: 4.605894,   z: -574.235 },
+    { region: "Desert", num: 4, rawName: "NewYearGift (3)", x: 2583.296, y: 3.52262,    z: 669.1649 },
+    { region: "Desert", num: 5, rawName: "NewYearGift (4)", x: 2314.316, y: -7.966499,  z: 6.410974 },
+    { region: "Desert", num: 6, rawName: "NewYearGift (5)", x: 1936.456, y: 5.053722,   z: 1420.781 },
+    // Highway2 (3)
+    { region: "Highway2", num: 1, rawName: "NewYearGift",     x: -5150.741, y: 21.53312, z: -2644.09 },
+    { region: "Highway2", num: 2, rawName: "NewYearGift (1)", x: -6668.37,  y: 11.85875, z: -3163.605 },
+    { region: "Highway2", num: 3, rawName: "NewYearGift (2)", x: -9896.818, y: 12.60954, z: -2953.111 },
+    // Island (4)
+    { region: "Island", num: 1, rawName: "NewYearGift",     x: -3535.793, y: 1.539998, z: -635.081 },
+    { region: "Island", num: 2, rawName: "NewYearGift (1)", x: -3870.95,  y: 56.93613, z: -416.8539 },
+    { region: "Island", num: 3, rawName: "NewYearGift (2)", x: -3387.792, y: 9.585695, z: -312.3588 },
+    { region: "Island", num: 4, rawName: "NewYearGift (3)", x: -3245.167, y: 50.86324, z: -808.8843 },
+    // Italy (5)
+    { region: "Italy", num: 1, rawName: "NewYearGift",     x: -1796.863, y: 82.46732, z: 4451.721 },
+    { region: "Italy", num: 2, rawName: "NewYearGift (1)", x: -1446.35,  y: 163.794,  z: 4529.924 },
+    { region: "Italy", num: 3, rawName: "NewYearGift (2)", x: -1537.247, y: 85.39272, z: 5038.534 },
+    { region: "Italy", num: 4, rawName: "NewYearGift (3)", x: -1488.677, y: 57.5469,  z: 5820.211 },
+    { region: "Italy", num: 5, rawName: "NewYearGift (4)", x: -2710.217, y: 231.5201, z: 4755.167 },
+    // JapanSerpantine (3)
+    { region: "JapanSerpantine", num: 1, rawName: "NewYearGift",     x: -1412.871, y: 3.143155,  z: -4148.425 },
+    { region: "JapanSerpantine", num: 2, rawName: "NewYearGift (1)", x: -2411.879, y: 6.450787,  z: -3950.608 },
+    { region: "JapanSerpantine", num: 3, rawName: "NewYearGift (2)", x: -1714.193, y: -53.34733, z: -4791.014 },
+    // JapanSuburban (5)
+    { region: "JapanSuburban", num: 1, rawName: "NewYearGift",     x: -2216.9,   y: -62.81699, z: -5996.182 },
+    { region: "JapanSuburban", num: 2, rawName: "NewYearGift (1)", x: -2300.74,  y: 2.657779,  z: -5632.581 },
+    { region: "JapanSuburban", num: 3, rawName: "NewYearGift (2)", x: -1582.064, y: -54.46156, z: -5420.455 },
+    { region: "JapanSuburban", num: 4, rawName: "NewYearGift (3)", x: -1951.086, y: 15.45,     z: -5405.966 },
+    { region: "JapanSuburban", num: 5, rawName: "NewYearGift (4)", x: -1905.638, y: -82.74138, z: -5860.89 },
+    // Mountain (5)
+    { region: "Mountain", num: 1, rawName: "NewYearGift",     x: 2708.78,  y: -7.78,    z: -3595.68 },
+    { region: "Mountain", num: 2, rawName: "NewYearGift (1)", x: 1326.4,   y: 160.44,   z: -3502.65 },
+    { region: "Mountain", num: 3, rawName: "NewYearGift (2)", x: 1588.879, y: 81.51242, z: -2688.314 },
+    { region: "Mountain", num: 4, rawName: "NewYearGift (3)", x: 2012.974, y: 5.216509, z: -3165.906 },
+    { region: "Mountain", num: 5, rawName: "NewYearGift (4)", x: 2295.82,  y: 10.95,    z: -3766.78 },
+    // Offroad2 (5)
+    { region: "Offroad2", num: 1, rawName: "NewYearGift",     x: -429.7406, y: 43.85221, z: 486.0854 },
+    { region: "Offroad2", num: 2, rawName: "NewYearGift (1)", x: 661.878,   y: 39.8851,  z: 523.787 },
+    { region: "Offroad2", num: 3, rawName: "NewYearGift (2)", x: 385.0862,  y: 37.53426, z: 345.3336 },
+    { region: "Offroad2", num: 4, rawName: "NewYearGift (3)", x: -84.96338, y: 94.15007, z: 795.9303 },
+    { region: "Offroad2", num: 5, rawName: "NewYearGift (4)", x: -103.4463, y: 33.2686,  z: 369.3889 },
+    // RaceTrack (3)
+    { region: "RaceTrack", num: 1, rawName: "NewYearGift",     x: -584.2375, y: -3.817885, z: 3274.424 },
+    { region: "RaceTrack", num: 2, rawName: "NewYearGift (1)", x: 518.2808,  y: 0.5585237, z: 2628.757 },
+    { region: "RaceTrack", num: 3, rawName: "NewYearGift (2)", x: 1203.281,  y: -5.742499, z: 3423.025 },
+    // Road1 (1)
+    { region: "Road1", num: 1, rawName: "NewYearGift", x: -447.4368, y: -9.402559, z: 2251.041 },
+    // Road2 (1)
+    { region: "Road2", num: 1, rawName: "NewYearGift", x: -942.8082, y: 1.668, z: -3094.053 },
+    // StraightRoad (2)
+    { region: "StraightRoad", num: 1, rawName: "NewYearGift",     x: -332.4461, y: 21.90862, z: -2321.584 },
+    { region: "StraightRoad", num: 2, rawName: "NewYearGift (1)", x: 959.252,   y: 20.26163, z: -604.2161 },
+    // Tropics (4)
+    { region: "Tropics", num: 1, rawName: "NewYearGift",     x: -6009.505, y: 32.98981,   z: -4921.949 },
+    { region: "Tropics", num: 2, rawName: "NewYearGift (1)", x: -5079.18,  y: 12.95601,   z: -4206.315 },
+    { region: "Tropics", num: 3, rawName: "NewYearGift (2)", x: -4821.736, y: -5.85,      z: -4731.237 },
+    { region: "Tropics", num: 4, rawName: "NewYearGift (3)", x: -5696.39,  y: -0.0832147, z: -4509.772 }
+  ].map((g, idx) => ({ ...g, id: `${g.region}_${g.num}`, globalIndex: idx + 1 }));
 
-      // 2. Desert (6)
-      { id: 10, region: "Desert", obj: "NewYearGift",     x: 1629.690, y: -0.021, z: -1549.420 },
-      { id: 11, region: "Desert", obj: "NewYearGift (1)", x: 3769.018, y: 4.045,  z: -741.611 },
-      { id: 12, region: "Desert", obj: "NewYearGift (2)", x: 4254.833, y: 4.606,  z: -574.235 },
-      { id: 13, region: "Desert", obj: "NewYearGift (3)", x: 2583.296, y: 3.523,  z: 669.165 },
-      { id: 14, region: "Desert", obj: "NewYearGift (4)", x: 2314.316, y: -7.966, z: 6.411 },
-      { id: 15, region: "Desert", obj: "NewYearGift (5)", x: 1936.456, y: 5.054,  z: 1420.781 },
+  // === DURUM YÖNETİMİ ===
+  const STORAGE_COLLECTED = "cpm2_focus_collected_v1";
+  const STORAGE_CAL = "cpm2_focus_cal_v2"; // Yeni kalibrasyon varsayılanı için v2
 
-      // 3. Italy (5)
-      { id: 16, region: "Italy", obj: "NewYearGift",     x: -1796.863, y: 82.467,  z: 4451.721 },
-      { id: 17, region: "Italy", obj: "NewYearGift (1)", x: -1446.350, y: 163.794, z: 4529.924 },
-      { id: 18, region: "Italy", obj: "NewYearGift (2)", x: -1537.247, y: 85.393,  z: 5038.534 },
-      { id: 19, region: "Italy", obj: "NewYearGift (3)", x: -1488.677, y: 57.547,  z: 5820.211 },
-      { id: 20, region: "Italy", obj: "NewYearGift (4)", x: -2710.217, y: 231.520, z: 4755.167 },
+  let collected = new Set(JSON.parse(localStorage.getItem(STORAGE_COLLECTED) || "[]"));
+  let cal = { ...DEFAULT_CAL, ...JSON.parse(localStorage.getItem(STORAGE_CAL) || "{}") };
+  let filterMode = "all";
+  let searchQuery = "";
+  let selectedGiftId = null;
 
-      // 4. JapanSuburban (5)
-      { id: 21, region: "JapanSuburban", obj: "NewYearGift",     x: -2216.900, y: -62.817, z: -5996.182 },
-      { id: 22, region: "JapanSuburban", obj: "NewYearGift (1)", x: -2300.740, y: 2.658,   z: -5632.581 },
-      { id: 23, region: "JapanSuburban", obj: "NewYearGift (2)", x: -1582.064, y: -54.462, z: -5420.455 },
-      { id: 24, region: "JapanSuburban", obj: "NewYearGift (3)", x: -1951.086, y: 15.450,  z: -5405.966 },
-      { id: 25, region: "JapanSuburban", obj: "NewYearGift (4)", x: -1905.638, y: -82.741, z: -5860.890 },
+  let bgImg = null;
+  let bgName = "Arka plan bekleniyor";
+  let imgW = 4000;
+  let imgH = 4000;
 
-      // 5. Mountain (5)
-      { id: 26, region: "Mountain", obj: "NewYearGift",     x: 2708.780, y: -7.780,  z: -3595.680 },
-      { id: 27, region: "Mountain", obj: "NewYearGift (1)", x: 1326.400, y: 160.440, z: -3502.650 },
-      { id: 28, region: "Mountain", obj: "NewYearGift (2)", x: 1588.879, y: 81.512,  z: -2688.314 },
-      { id: 29, region: "Mountain", obj: "NewYearGift (3)", x: 2012.974, y: 5.217,   z: -3165.906 },
-      { id: 30, region: "Mountain", obj: "NewYearGift (4)", x: 2295.820, y: 10.950,  z: -3766.780 },
+  let view = { ox: 0, oy: 0, zoom: 0.25 };
+  let lastMouseWorld = { x: 0, z: 0 };
 
-      // 6. Offroad2 (5)
-      { id: 31, region: "Offroad2", obj: "NewYearGift",     x: -429.741, y: 43.852, z: 486.085 },
-      { id: 32, region: "Offroad2", obj: "NewYearGift (1)", x: 661.878,  y: 39.885, z: 523.787 },
-      { id: 33, region: "Offroad2", obj: "NewYearGift (2)", x: 385.086,  y: 37.534, z: 345.334 },
-      { id: 34, region: "Offroad2", obj: "NewYearGift (3)", x: -84.963,  y: 94.150, z: 795.930 },
-      { id: 35, region: "Offroad2", obj: "NewYearGift (4)", x: -103.446, y: 33.269, z: 369.389 },
+  // === DOM ===
+  const canvas = document.getElementById("mapCanvas");
+  const ctx = canvas.getContext("2d");
+  const canvasWrap = document.getElementById("canvasWrap");
+  const sidebar = document.getElementById("sidebar");
+  const regionList = document.getElementById("regionList");
+  const statusPill = document.getElementById("statusPill");
+  const progText = document.getElementById("progText");
+  const progFill = document.getElementById("progFill");
 
-      // 7. City2 (4)
-      { id: 36, region: "City2", obj: "NewYearGift",     x: -15332.260, y: 11.435, z: -2323.284 },
-      { id: 37, region: "City2", obj: "NewYearGift (1)", x: -16486.070, y: 18.884, z: -2322.116 },
-      { id: 38, region: "City2", obj: "NewYearGift (2)", x: -16400.570, y: 11.177, z: -726.762 },
-      { id: 39, region: "City2", obj: "NewYearGift (3)", x: -16736.630, y: 20.401, z: -1844.754 },
+  const calPanel = document.getElementById("calPanel");
+  const calBtn = document.getElementById("calBtn");
+  const slU0 = document.getElementById("slU0");
+  const slV0 = document.getElementById("slV0");
+  const slSX = document.getElementById("slSX");
+  const slSZ = document.getElementById("slSZ");
+  const valU0 = document.getElementById("valU0");
+  const valV0 = document.getElementById("valV0");
+  const valSX = document.getElementById("valSX");
+  const valSZ = document.getElementById("valSZ");
+  const lockRatioEl = document.getElementById("lockRatio");
+  const groupSZ = document.getElementById("groupSZ");
 
-      // 8. Island (4)
-      { id: 40, region: "Island", obj: "NewYearGift",     x: -3535.793, y: 1.540,  z: -635.081 },
-      { id: 41, region: "Island", obj: "NewYearGift (1)", x: -3870.950, y: 56.936, z: -416.854 },
-      { id: 42, region: "Island", obj: "NewYearGift (2)", x: -3387.792, y: 9.586,  z: -312.359 },
-      { id: 43, region: "Island", obj: "NewYearGift (3)", x: -3245.167, y: 50.863, z: -808.884 },
+  const infoCard = document.getElementById("infoCard");
+  const infoRegion = document.getElementById("infoRegion");
+  const infoTitle = document.getElementById("infoTitle");
+  const infoX = document.getElementById("infoX");
+  const infoY = document.getElementById("infoY");
+  const infoZ = document.getElementById("infoZ");
+  const infoTip = document.getElementById("infoTip");
+  const infoToggleBtn = document.getElementById("infoToggleBtn");
 
-      // 9. Tropics (4)
-      { id: 44, region: "Tropics", obj: "NewYearGift",     x: -6009.505, y: 32.990, z: -4921.949 },
-      { id: 45, region: "Tropics", obj: "NewYearGift (1)", x: -5079.180, y: 12.956, z: -4206.315 },
-      { id: 46, region: "Tropics", obj: "NewYearGift (2)", x: -4821.736, y: -5.850, z: -4731.237 },
-      { id: 47, region: "Tropics", obj: "NewYearGift (3)", x: -5696.390, y: -0.083, z: -4509.772 },
-
-      // 10. Highway2 (3)
-      { id: 48, region: "Highway2", obj: "NewYearGift",     x: -5150.741, y: 21.533, z: -2644.090 },
-      { id: 49, region: "Highway2", obj: "NewYearGift (1)", x: -6668.370, y: 11.859, z: -3163.605 },
-      { id: 50, region: "Highway2", obj: "NewYearGift (2)", x: -9896.818, y: 12.610, z: -2953.111 },
-
-      // 11. JapanSerpantine (3)
-      { id: 51, region: "JapanSerpantine", obj: "NewYearGift",     x: -1412.871, y: 3.143,   z: -4148.425 },
-      { id: 52, region: "JapanSerpantine", obj: "NewYearGift (1)", x: -2411.879, y: 6.451,   z: -3950.608 },
-      { id: 53, region: "JapanSerpantine", obj: "NewYearGift (2)", x: -1714.193, y: -53.347, z: -4791.014 },
-
-      // 12. RaceTrack (3)
-      { id: 54, region: "RaceTrack", obj: "NewYearGift",     x: -584.238, y: -3.818, z: 3274.424 },
-      { id: 55, region: "RaceTrack", obj: "NewYearGift (1)", x: 518.281,  y: 0.559,  z: 2628.757 },
-      { id: 56, region: "RaceTrack", obj: "NewYearGift (2)", x: 1203.281, y: -5.742, z: 3423.025 },
-
-      // 13. StraightRoad (2)
-      { id: 57, region: "StraightRoad", obj: "NewYearGift",     x: -332.446, y: 21.909, z: -2321.584 },
-      { id: 58, region: "StraightRoad", obj: "NewYearGift (1)", x: 959.252,  y: 20.262, z: -604.216 },
-
-      // 14. Road1 (1)
-      { id: 59, region: "Road1", obj: "NewYearGift", x: -447.437, y: -9.403, z: 2251.041 },
-
-      // 15. Road2 (1)
-      { id: 60, region: "Road2", obj: "NewYearGift", x: -942.808, y: 1.668, z: -3094.053 }
-    ];
-
-    // =========================================================================
-    // 2. STATE & PERSISTENCE
-    // =========================================================================
-    const STORAGE_KEY = "cpm2_focus_60_collected_v1";
-    const DEFAULT_CALIB = {
-      u0: 0.733,
-      v0: 0.436,
-      scaleX: 0.00003744,
-      scaleZ: 0.00003744,
-      lockRatio: true,
-      opacity: 0.9,
-      pinSize: 12
+  // === KOORDİNAT DÖNÜŞÜMLERİ ===
+  function worldToImg(x, z) {
+    const u = cal.u0 + x * cal.scaleX;
+    const v = cal.v0 - z * cal.scaleZ;
+    return { ix: u * imgW, iy: v * imgH };
+  }
+  function worldToScreen(x, z) {
+    const { ix, iy } = worldToImg(x, z);
+    return { sx: ix * view.zoom + view.ox, sy: iy * view.zoom + view.oy };
+  }
+  function screenToWorld(sx, sy) {
+    const ix = (sx - view.ox) / view.zoom;
+    const iy = (sy - view.oy) / view.zoom;
+    const u = ix / imgW;
+    const v = iy / imgH;
+    return {
+      x: (u - cal.u0) / cal.scaleX,
+      z: (cal.v0 - v) / cal.scaleZ
     };
+  }
 
-    const state = {
-      collected: new Set(),
-      selectedGiftId: null,
-      activeRegion: null, // null = all
-      hideCollected: false,
-      searchQuery: "",
-      activeTab: "regions", // "regions" | "gifts"
-      bgImage: null,
-      bgFileName: "",
-      calib: { ...DEFAULT_CALIB },
-      cam: { x: -5500, z: -600, zoom: 0.04 },
-      targetCam: null, // for smooth camera animation
-      hoveredGiftId: null
+  // === HARİTA GÖRSELİ OTOMATİK YÜKLEME ===
+  function loadImageFromUrl(urls, index = 0) {
+    if (index >= urls.length) {
+      bgName = "Tam_Harita.jpg bulunamadı (Manuel yükle)";
+      updateStatus();
+      draw();
+      return;
+    }
+    const url = urls[index];
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => {
+      bgImg = img;
+      imgW = img.naturalWidth || 4000;
+      imgH = img.naturalHeight || 4000;
+      bgName = `${url.replace("./", "")} (${imgW}×${imgH})`;
+      fitToGifts();
+      updateStatus();
     };
+    img.onerror = () => loadImageFromUrl(urls, index + 1);
+    img.src = url;
+  }
 
-    function loadProgress() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const arr = JSON.parse(raw);
-          if (Array.isArray(arr)) {
-            arr.forEach(id => state.collected.add(Number(id)));
-          }
-        }
-      } catch (e) {
-        console.warn("localStorage okunamadı:", e);
-      }
-    }
-
-    function saveProgress() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify([...state.collected]));
-      } catch (e) {
-        console.warn("localStorage kaydedilemedi:", e);
-      }
-    }
-
-    // =========================================================================
-    // 3. DOM REFERENCES
-    // =========================================================================
-    const canvas = document.getElementById("mapCanvas");
-    const ctx = canvas.getContext("2d");
-    const viewportContainer = document.getElementById("viewportContainer");
-    const sidebar = document.getElementById("sidebar");
-    const sidebarBackdrop = document.getElementById("sidebarBackdrop");
-    const sidebarList = document.getElementById("sidebarList");
-    const searchInput = document.getElementById("searchInput");
-    const btnClearSearch = document.getElementById("btnClearSearch");
-    const chkHideCollected = document.getElementById("chkHideCollected");
-    const btnShowAllRegions = document.getElementById("btnShowAllRegions");
-    const tabRegions = document.getElementById("tabRegions");
-    const tabGifts = document.getElementById("tabGifts");
-
-    const mapFileInput = document.getElementById("mapFileInput");
-    const dropOverlay = document.getElementById("dropOverlay");
-    const calibPanel = document.getElementById("calibPanel");
-    const giftInfoCard = document.getElementById("giftInfoCard");
-    const confirmModal = document.getElementById("confirmModal");
-    const toastEl = document.getElementById("toast");
-
-    // =========================================================================
-    // 4. COORDINATE TRANSFORMS & HELPERS
-    // =========================================================================
-    let viewW = 800, viewH = 600, dpr = 1;
-
-    function resizeCanvas() {
-      dpr = window.devicePixelRatio || 1;
-      const rect = viewportContainer.getBoundingClientRect();
-      viewW = Math.max(1, rect.width);
-      viewH = Math.max(1, rect.height);
-      canvas.width = Math.round(viewW * dpr);
-      canvas.height = Math.round(viewH * dpr);
-      canvas.style.width = viewW + "px";
-      canvas.style.height = viewH + "px";
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      render();
-    }
-
-    // World (+X East, +Z North) -> Screen
-    function worldToScreen(wx, wz) {
-      return {
-        x: (wx - state.cam.x) * state.cam.zoom + viewW / 2,
-        y: -(wz - state.cam.z) * state.cam.zoom + viewH / 2
+  function loadImageFromFile(file) {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        bgImg = img;
+        imgW = img.naturalWidth || 4000;
+        imgH = img.naturalHeight || 4000;
+        bgName = `${file.name} (${imgW}×${imgH})`;
+        fitToGifts();
+        updateStatus();
       };
-    }
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
 
-    // Screen -> World
-    function screenToWorld(sx, sy) {
-      return {
-        x: (sx - viewW / 2) / state.cam.zoom + state.cam.x,
-        z: -(sy - viewH / 2) / state.cam.zoom + state.cam.z
-      };
-    }
+  // === GÖRÜNÜM HİZALAMA ===
+  function fitToGifts(gifts = RAW_GIFTS) {
+    const rect = canvasWrap.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    gifts.forEach(g => {
+      const { ix, iy } = worldToImg(g.x, g.z);
+      if (ix < minX) minX = ix;
+      if (ix > maxX) maxX = ix;
+      if (iy < minY) minY = iy;
+      if (iy > maxY) maxY = iy;
+    });
+    const pad = gifts.length === 1 ? 260 : Math.max(120, (maxX - minX) * 0.14);
+    const bw = Math.max(180, (maxX - minX) + pad * 2);
+    const bh = Math.max(180, (maxY - minY) + pad * 2);
+    const zoom = Math.min(rect.width / bw, rect.height / bh);
+    view.zoom = Math.max(0.08, Math.min(6, zoom));
+    const cx = (minX + maxX) / 2;
+    const cy = (minY + maxY) / 2;
+    view.ox = rect.width / 2 - cx * view.zoom;
+    view.oy = rect.height / 2 - cy * view.zoom;
+    draw();
+  }
 
-    // Compute world bounding box of the uploaded background image from calibration
-    function getBgWorldBounds() {
-      const { u0, v0, scaleX, scaleZ } = state.calib;
-      const xMin = -u0 / scaleX;
-      const xMax = (1 - u0) / scaleX;
-      const zMax = v0 / scaleZ;
-      const zMin = (v0 - 1) / scaleZ;
-      return { xMin, xMax, zMin, zMax };
-    }
+  function focusGift(gift) {
+    selectedGiftId = gift.id;
+    const rect = canvasWrap.getBoundingClientRect();
+    const { ix, iy } = worldToImg(gift.x, gift.z);
+    view.zoom = Math.max(view.zoom, 1.45);
+    view.ox = rect.width / 2 - ix * view.zoom;
+    view.oy = rect.height / 2 - iy * view.zoom;
+    showInfoCard(gift);
+    draw();
+  }
 
-    function getVisibleGifts() {
-      const q = state.searchQuery.trim().toLowerCase();
-      return GIFTS.filter(g => {
-        if (state.activeRegion && g.region !== state.activeRegion) return false;
-        if (state.hideCollected && state.collected.has(g.id)) return false;
-        if (q) {
-          const matchNum = String(g.id).includes(q) || ("#" + g.id).includes(q);
-          const matchReg = g.region.toLowerCase().includes(q);
-          const matchObj = g.obj.toLowerCase().includes(q);
-          if (!matchNum && !matchReg && !matchObj) return false;
-        }
-        return true;
-      });
-    }
+  // === ÇİZİM ===
+  function resizeCanvas() {
+    const rect = canvasWrap.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+    canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    draw();
+  }
 
-    function fitGiftsInView(giftsList, animate = true) {
-      if (!giftsList.length) return;
-      let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
-      for (const g of giftsList) {
-        if (g.x < minX) minX = g.x;
-        if (g.x > maxX) maxX = g.x;
-        if (g.z < minZ) minZ = g.z;
-        if (g.z > maxZ) maxZ = g.z;
+  function getVisibleGifts() {
+    return RAW_GIFTS.filter(g => {
+      const isDone = collected.has(g.id);
+      if (filterMode === "todo" && isDone) return false;
+      if (filterMode === "done" && !isDone) return false;
+      if (searchQuery) {
+        const q = searchQuery.toLowerCase();
+        const txt = `${g.region} #${g.num} ${g.rawName}`.toLowerCase();
+        if (!txt.includes(q)) return false;
       }
-      const cx = (minX + maxX) / 2;
-      const cz = (minZ + maxZ) / 2;
-      const spanX = Math.max(maxX - minX, 900);
-      const spanZ = Math.max(maxZ - minZ, 900);
-      const pad = 0.78;
-      const zoom = Math.min((viewW * pad) / spanX, (viewH * pad) / spanZ, 0.65);
+      return true;
+    });
+  }
 
-      if (animate) {
-        state.targetCam = { x: cx, z: cz, zoom };
-        startAnimLoop();
-      } else {
-        state.cam = { x: cx, z: cz, zoom };
-        state.targetCam = null;
-        render();
-      }
+  function drawGrid(w, h) {
+    const tl = screenToWorld(0, 0);
+    const br = screenToWorld(w, h);
+    const minX = Math.min(tl.x, br.x);
+    const maxX = Math.max(tl.x, br.x);
+    const minZ = Math.min(tl.z, br.z);
+    const maxZ = Math.max(tl.z, br.z);
+
+    const worldSpan = maxX - minX;
+    let step = 2000;
+    if (worldSpan < 1600) step = 200;
+    else if (worldSpan < 4500) step = 500;
+    else if (worldSpan < 10000) step = 1000;
+
+    ctx.save();
+    ctx.strokeStyle = "rgba(148, 163, 184, 0.14)";
+    ctx.fillStyle = "rgba(203, 213, 225, 0.45)";
+    ctx.font = "10px monospace";
+    ctx.lineWidth = 1;
+
+    const startX = Math.floor(minX / step) * step;
+    for (let x = startX; x <= maxX; x += step) {
+      const { sx } = worldToScreen(x, 0);
+      ctx.beginPath(); ctx.moveTo(sx, 0); ctx.lineTo(sx, h); ctx.stroke();
+      ctx.fillText(String(x), sx + 3, 12);
     }
-
-    let toastTimer = null;
-    function showToast(msg) {
-      toastEl.textContent = msg;
-      toastEl.classList.remove("opacity-0");
-      toastEl.classList.add("opacity-100");
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        toastEl.classList.remove("opacity-100");
-        toastEl.classList.add("opacity-0");
-      }, 2600);
+    const startZ = Math.floor(minZ / step) * step;
+    for (let z = startZ; z <= maxZ; z += step) {
+      const { sy } = worldToScreen(0, z);
+      ctx.beginPath(); ctx.moveTo(0, sy); ctx.lineTo(w, sy); ctx.stroke();
+      ctx.fillText(String(z), 6, sy - 3);
     }
+    ctx.restore();
+  }
 
-    // =========================================================================
-    // 5. CANVAS RENDERING ENGINE
-    // =========================================================================
-    function render() {
+  function draw() {
+    const rect = canvasWrap.getBoundingClientRect();
+    const w = rect.width;
+    const h = rect.height;
+    ctx.clearRect(0, 0, w, h);
+
+    // Arka plan görseli
+    if (bgImg) {
       ctx.save();
-      ctx.clearRect(0, 0, viewW, viewH);
-
-      // Dark background
-      ctx.fillStyle = "#09090b";
-      ctx.fillRect(0, 0, viewW, viewH);
-
-      // Draw coordinate grid
-      drawGrid(ctx, viewW, viewH, state.cam);
-
-      // Draw uploaded background image in world space
-      if (state.bgImage) {
-        const b = getBgWorldBounds();
-        const tl = worldToScreen(b.xMin, b.zMax);
-        const br = worldToScreen(b.xMax, b.zMin);
-        ctx.save();
-        ctx.globalAlpha = state.calib.opacity;
-        ctx.imageSmoothingEnabled = true;
-        ctx.imageSmoothingQuality = "high";
-        ctx.drawImage(state.bgImage, tl.x, tl.y, br.x - tl.x, br.y - tl.y);
-        ctx.restore();
-      }
-
-      const visibleGifts = getVisibleGifts();
-
-      // Draw region halos & labels when zoomed out
-      drawRegionLabels(ctx, visibleGifts);
-
-      // Draw gift pins (draw selected last so it's on top)
-      let selectedGift = null;
-      for (const g of visibleGifts) {
-        if (g.id === state.selectedGiftId) {
-          selectedGift = g;
-          continue;
-        }
-        drawPin(ctx, g, false, g.id === state.hoveredGiftId);
-      }
-      if (selectedGift) {
-        drawPin(ctx, selectedGift, true, false);
-      }
-
-      // Draw compass rose (top-left)
-      drawCompass(ctx, 44, 44);
-
+      ctx.imageSmoothingEnabled = true;
+      ctx.drawImage(bgImg, view.ox, view.oy, imgW * view.zoom, imgH * view.zoom);
       ctx.restore();
     }
 
-    function drawGrid(context, w, h, cam) {
-      // Adaptive grid spacing based on zoom
-      const targetPx = 90;
-      const rawStep = targetPx / cam.zoom;
-      const mag = Math.pow(10, Math.floor(Math.log10(rawStep)));
-      let step = mag;
-      if (rawStep / mag > 5) step = mag * 5;
-      else if (rawStep / mag > 2) step = mag * 2;
+    drawGrid(w, h);
 
-      const topLeft = {
-        x: (-w / 2) / cam.zoom + cam.x,
-        z: (h / 2) / cam.zoom + cam.z
-      };
-      const botRight = {
-        x: (w / 2) / cam.zoom + cam.x,
-        z: (-h / 2) / cam.zoom + cam.z
-      };
+    // Bölge etiketleri (uzaklaştırmada yardımcı)
+    const regionCenters = {};
+    RAW_GIFTS.forEach(g => {
+      if (!regionCenters[g.region]) regionCenters[g.region] = { x: 0, z: 0, n: 0 };
+      regionCenters[g.region].x += g.x;
+      regionCenters[g.region].z += g.z;
+      regionCenters[g.region].n++;
+    });
 
-      const startX = Math.floor(topLeft.x / step) * step;
-      const endX = Math.ceil(botRight.x / step) * step;
-      const startZ = Math.floor(botRight.z / step) * step;
-      const endZ = Math.ceil(topLeft.z / step) * step;
+    ctx.save();
+    ctx.font = "700 12px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    Object.entries(regionCenters).forEach(([reg, c]) => {
+      const { sx, sy } = worldToScreen(c.x / c.n, c.z / c.n);
+      if (sx < -120 || sx > w + 120 || sy < -40 || sy > h + 40) return;
+      const meta = REGION_META[reg];
+      const label = `${meta.label} (${c.n})`;
+      const tw = ctx.measureText(label).width + 12;
+      const ly = sy - 22;
+      ctx.fillStyle = "rgba(11, 15, 23, 0.78)";
+      ctx.beginPath();
+      ctx.roundRect(sx - tw / 2, ly - 10, tw, 20, 6);
+      ctx.fill();
+      ctx.strokeStyle = meta.color;
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      ctx.fillStyle = "#f9fafb";
+      ctx.fillText(label, sx, ly);
+    });
+    ctx.restore();
 
-      context.lineWidth = 1;
-      context.font = "10px Inter, sans-serif";
-      context.fillStyle = "rgba(161, 161, 170, 0.35)";
+    // Hediye İğneleri
+    const visible = getVisibleGifts();
+    visible.forEach(g => {
+      const { sx, sy } = worldToScreen(g.x, g.z);
+      if (sx < -30 || sx > w + 30 || sy < -30 || sy > h + 30) return;
+      const isDone = collected.has(g.id);
+      const isSel = g.id === selectedGiftId;
+      const color = REGION_META[g.region].color;
+      const r = isSel ? 15 : 12;
 
-      for (let x = startX; x <= endX; x += step) {
-        const sx = (x - cam.x) * cam.zoom + w / 2;
-        context.strokeStyle = x === 0 ? "rgba(56, 189, 248, 0.25)" : "rgba(63, 63, 70, 0.28)";
-        context.beginPath();
-        context.moveTo(sx, 0);
-        context.lineTo(sx, h);
-        context.stroke();
-        if (sx > 65 && sx < w - 40) {
-          context.fillText(Math.round(x) + "", sx + 4, 14);
-        }
+      ctx.save();
+      if (isSel) {
+        ctx.beginPath();
+        ctx.arc(sx, sy, r + 6, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(59, 130, 246, 0.35)";
+        ctx.fill();
       }
+      ctx.beginPath();
+      ctx.arc(sx, sy, r, 0, Math.PI * 2);
+      ctx.fillStyle = isDone ? "#374151" : color;
+      ctx.fill();
+      ctx.lineWidth = isSel ? 3 : 2;
+      ctx.strokeStyle = isDone ? "#9ca3af" : "#ffffff";
+      ctx.stroke();
 
-      for (let z = startZ; z <= endZ; z += step) {
-        const sy = -(z - cam.z) * cam.zoom + h / 2;
-        context.strokeStyle = z === 0 ? "rgba(56, 189, 248, 0.25)" : "rgba(63, 63, 70, 0.28)";
-        context.beginPath();
-        context.moveTo(0, sy);
-        context.lineTo(w, sy);
-        context.stroke();
-        if (sy > 70 && sy < h - 30) {
-          context.fillText(Math.round(z) + "", 8, sy - 4);
-        }
-      }
+      ctx.fillStyle = "#ffffff";
+      ctx.font = `700 ${isSel ? 12 : 11}px system-ui, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(isDone ? "✓" : String(g.num), sx, sy + 0.5);
+      ctx.restore();
+    });
+  }
+
+  // === YÜKSEKLİK İPUCU ===
+  function getHeightTip(gift) {
+    const regGifts = RAW_GIFTS.filter(g => g.region === gift.region);
+    const avgY = regGifts.reduce((s, g) => s + g.y, 0) / regGifts.length;
+    if (gift.y >= 80 || gift.y - avgY > 25) {
+      return "Yüksek nokta (tepe / çatı / üst kat olabilir). Drone Modu ile yukarıdan araman önerilir.";
     }
-
-    function drawRegionLabels(context, visibleGifts) {
-      // Group visible gifts by region
-      const groups = new Map();
-      for (const g of visibleGifts) {
-        if (!groups.has(g.region)) groups.set(g.region, []);
-        groups.get(g.region).push(g);
-      }
-
-      for (const [regId, list] of groups.entries()) {
-        const reg = REGION_MAP[regId];
-        let sumX = 0, sumZ = 0;
-        for (const g of list) { sumX += g.x; sumZ += g.z; }
-        const cx = sumX / list.length;
-        const cz = sumZ / list.length;
-        const center = worldToScreen(cx, cz);
-
-        // Compute screen radius of cluster
-        let maxR = 26;
-        for (const g of list) {
-          const p = worldToScreen(g.x, g.z);
-          const dist = Math.hypot(p.x - center.x, p.y - center.y);
-          if (dist + 22 > maxR) maxR = dist + 22;
-        }
-
-        // Draw subtle halo when zoomed out
-        if (state.cam.zoom < 0.14) {
-          context.save();
-          context.beginPath();
-          context.arc(center.x, center.y, Math.min(maxR, 140), 0, Math.PI * 2);
-          context.fillStyle = hexToRgba(reg.color, 0.10);
-          context.fill();
-          context.strokeStyle = hexToRgba(reg.color, 0.35);
-          context.lineWidth = 1.2;
-          context.setLineDash([4, 4]);
-          context.stroke();
-          context.restore();
-        }
-
-        // Draw crisp outlined region label above cluster
-        const labelY = center.y - Math.min(maxR, 120) - 8;
-        context.save();
-        context.font = "700 11px Inter, sans-serif";
-        context.textAlign = "center";
-        context.textBaseline = "bottom";
-        const text = `${reg.name} (${list.length})`;
-        context.lineWidth = 3.5;
-        context.strokeStyle = "rgba(9, 9, 11, 0.9)";
-        context.strokeText(text, center.x, labelY);
-        context.fillStyle = reg.color;
-        context.fillText(text, center.x, labelY);
-        context.restore();
-      }
+    if (gift.y <= -15 || gift.y - avgY < -25) {
+      return "Alçak seviye (vadi / alt geçit / tünel veya yol altı olabilir).";
     }
+    return "Standart zemin seviyesinde. Yaklaştığında parlama efektini ve sesini takip edebilirsin.";
+  }
 
-    function drawPin(context, gift, isSelected, isHovered) {
-      const pos = worldToScreen(gift.x, gift.z);
-      const r = state.calib.pinSize + (isSelected ? 3.5 : isHovered ? 2 : 0);
-      const isCollected = state.collected.has(gift.id);
-      const reg = REGION_MAP[gift.region];
-      const fill = isCollected ? "#22c55e" : reg.color;
+  function showInfoCard(gift) {
+    const meta = REGION_META[gift.region];
+    const isDone = collected.has(gift.id);
+    infoRegion.textContent = meta.label;
+    infoRegion.style.background = meta.color;
+    infoTitle.textContent = `Hediye #${gift.num} (${gift.rawName})`;
+    infoX.textContent = gift.x.toFixed(1);
+    infoY.textContent = gift.y.toFixed(1);
+    infoZ.textContent = gift.z.toFixed(1);
+    infoTip.textContent = getHeightTip(gift);
+    infoToggleBtn.textContent = isDone ? "Toplandı İşaretini Kaldır" : "Toplandı Olarak İşaretle";
+    infoToggleBtn.classList.toggle("done", isDone);
+    infoCard.classList.add("open");
+  }
 
-      context.save();
-      if (isCollected && !isSelected) {
-        context.globalAlpha = 0.72;
-      }
+  function toggleCollected(giftId) {
+    if (collected.has(giftId)) collected.delete(giftId);
+    else collected.add(giftId);
+    localStorage.setItem(STORAGE_COLLECTED, JSON.stringify([...collected]));
+    updateProgress();
+    renderSidebar();
+    const sel = RAW_GIFTS.find(g => g.id === selectedGiftId);
+    if (sel) showInfoCard(sel);
+    draw();
+  }
 
-      // Selection pulse ring
-      if (isSelected) {
-        context.beginPath();
-        context.arc(pos.x, pos.y, r + 6, 0, Math.PI * 2);
-        context.fillStyle = "rgba(255, 255, 255, 0.22)";
-        context.fill();
-        context.strokeStyle = "#ffffff";
-        context.lineWidth = 2;
-        context.stroke();
-      }
+  function updateProgress() {
+    const c = collected.size;
+    progText.textContent = `${c} / ${RAW_GIFTS.length}`;
+    progFill.style.width = `${(c / RAW_GIFTS.length) * 100}%`;
+  }
 
-      // Outer dark halo for readability over bright snowy screenshots
-      context.beginPath();
-      context.arc(pos.x, pos.y, r + 1.5, 0, Math.PI * 2);
-      context.fillStyle = "rgba(9, 9, 11, 0.85)";
-      context.fill();
+  function updateStatus() {
+    statusPill.textContent = `X: ${Math.round(lastMouseWorld.x)} | Z: ${Math.round(lastMouseWorld.z)} • Arka Plan: ${bgName}`;
+  }
 
-      // Main colored circle
-      context.beginPath();
-      context.arc(pos.x, pos.y, r, 0, Math.PI * 2);
-      context.fillStyle = fill;
-      context.fill();
+  // === KENAR ÇUBUĞU ===
+  const openRegions = new Set(["MainCity"]);
+  function renderSidebar() {
+    const visible = getVisibleGifts();
+    const byRegion = {};
+    Object.keys(REGION_META).forEach(r => byRegion[r] = []);
+    visible.forEach(g => byRegion[g.region].push(g));
 
-      // Crisp white inner rim
-      context.lineWidth = isSelected ? 2.5 : 1.5;
-      context.strokeStyle = "#ffffff";
-      context.stroke();
+    regionList.innerHTML = "";
+    Object.entries(REGION_META).forEach(([reg, meta]) => {
+      const items = byRegion[reg];
+      if (!items.length) return;
+      const allInReg = RAW_GIFTS.filter(g => g.region === reg);
+      const doneInReg = allInReg.filter(g => collected.has(g.id)).length;
 
-      // Number or Checkmark
-      context.fillStyle = "#ffffff";
-      context.textAlign = "center";
-      context.textBaseline = "middle";
-      const fontSize = Math.max(9, Math.round(r * 0.82));
-      context.font = `800 ${fontSize}px Inter, sans-serif`;
-      context.lineWidth = 2.5;
-      context.strokeStyle = "rgba(0,0,0,0.65)";
+      const card = document.createElement("div");
+      card.className = "region-card" + (openRegions.has(reg) || searchQuery ? " open" : "");
 
-      const label = isCollected ? "✓" : String(gift.id);
-      context.strokeText(label, pos.x, pos.y + 0.5);
-      context.fillText(label, pos.x, pos.y + 0.5);
-
-      context.restore();
-    }
-
-    function drawCompass(context, cx, cy) {
-      context.save();
-      context.beginPath();
-      context.arc(cx, cy, 22, 0, Math.PI * 2);
-      context.fillStyle = "rgba(24, 24, 27, 0.82)";
-      context.fill();
-      context.strokeStyle = "rgba(63, 63, 70, 0.9)";
-      context.lineWidth = 1.5;
-      context.stroke();
-
-      context.font = "700 10px Inter, sans-serif";
-      context.textAlign = "center";
-      context.textBaseline = "middle";
-      context.fillStyle = "#f43f5e";
-      context.fillText("K", cx, cy - 12);
-      context.fillStyle = "#a1a1aa";
-      context.fillText("G", cx, cy + 13);
-      context.fillText("D", cx + 13, cy + 0.5);
-      context.fillText("B", cx - 13, cy + 0.5);
-
-      // Tiny cross
-      context.strokeStyle = "rgba(161, 161, 170, 0.45)";
-      context.lineWidth = 1;
-      context.beginPath();
-      context.moveTo(cx, cy - 5); context.lineTo(cx, cy + 5);
-      context.moveTo(cx - 5, cy); context.lineTo(cx + 5, cy);
-      context.stroke();
-      context.restore();
-    }
-
-    function hexToRgba(hex, alpha) {
-      const r = parseInt(hex.slice(1, 3), 16);
-      const g = parseInt(hex.slice(3, 5), 16);
-      const b = parseInt(hex.slice(5, 7), 16);
-      return `rgba(${r},${g},${b},${alpha})`;
-    }
-
-    // Smooth camera animation loop
-    let animId = null;
-    function startAnimLoop() {
-      if (animId) return;
-      function step() {
-        if (!state.targetCam) {
-          animId = null;
+      const header = document.createElement("div");
+      header.className = "region-header";
+      header.innerHTML = `
+        <span class="region-dot" style="background:${meta.color}"></span>
+        <span class="region-name">${meta.label}</span>
+        <span class="region-count">${doneInReg}/${allInReg.length}</span>
+        <button class="region-zoom" title="Bölgeye Odaklan">Odaklan</button>
+      `;
+      header.addEventListener("click", (e) => {
+        if (e.target.classList.contains("region-zoom")) {
+          e.stopPropagation();
+          fitToGifts(allInReg);
+          if (window.innerWidth <= 768) sidebar.classList.add("closed");
           return;
         }
-        const t = 0.18;
-        state.cam.x += (state.targetCam.x - state.cam.x) * t;
-        state.cam.z += (state.targetCam.z - state.cam.z) * t;
-        state.cam.zoom += (state.targetCam.zoom - state.cam.zoom) * t;
+        if (openRegions.has(reg)) openRegions.delete(reg);
+        else openRegions.add(reg);
+        card.classList.toggle("open");
+      });
 
-        const done =
-          Math.abs(state.targetCam.x - state.cam.x) < 0.5 &&
-          Math.abs(state.targetCam.z - state.cam.z) < 0.5 &&
-          Math.abs(state.targetCam.zoom - state.cam.zoom) < 0.0002;
-
-        if (done) {
-          state.cam = { ...state.targetCam };
-          state.targetCam = null;
-          animId = null;
-        } else {
-          animId = requestAnimationFrame(step);
-        }
-        render();
-      }
-      animId = requestAnimationFrame(step);
-    }
-
-    // =========================================================================
-    // 6. SIDEBAR & UI UPDATES
-    // =========================================================================
-    function updateProgressUI() {
-      const count = state.collected.size;
-      const pct = Math.round((count / GIFTS.length) * 100);
-      document.getElementById("progressTextTop").textContent = `${count} / 60 Toplandı`;
-      document.getElementById("progressBarTop").style.width = pct + "%";
-      document.getElementById("progressTextMobile").textContent = `${count} / 60 Toplandı`;
-      document.getElementById("progressBarMobile").style.width = pct + "%";
-    }
-
-    function updateRegionBanner() {
-      const banner = document.getElementById("regionBanner");
-      if (state.activeRegion) {
-        const reg = REGION_MAP[state.activeRegion];
-        const total = GIFTS.filter(g => g.region === reg.id).length;
-        document.getElementById("regionBannerDot").style.backgroundColor = reg.color;
-        document.getElementById("regionBannerText").textContent = `${reg.name} (${total} Hediye)`;
-        banner.classList.remove("hidden");
-        btnShowAllRegions.classList.remove("hidden");
-      } else {
-        banner.classList.add("hidden");
-        btnShowAllRegions.classList.add("hidden");
-      }
-    }
-
-    function renderSidebar() {
-      sidebarList.innerHTML = "";
-      const q = state.searchQuery.trim().toLowerCase();
-
-      if (state.activeTab === "regions") {
-        // "All Regions" item
-        const allCollected = state.collected.size;
-        const allBtn = document.createElement("button");
-        allBtn.className = `w-full flex items-center justify-between px-3 py-2 rounded-xl text-left text-xs sm:text-sm transition ${
-          state.activeRegion === null
-            ? "bg-sky-600/20 border border-sky-500/50 text-white font-semibold"
-            : "hover:bg-zinc-800/70 text-zinc-300 border border-transparent"
-        }`;
-        allBtn.innerHTML = `
-          <span class="flex items-center gap-2">
-            <span class="w-2.5 h-2.5 rounded-full bg-gradient-to-tr from-sky-400 to-emerald-400"></span>
-            <span>Tüm Bölgeler</span>
-          </span>
-          <span class="text-[11px] font-mono text-zinc-400">${allCollected}/60</span>
+      const list = document.createElement("div");
+      list.className = "gift-items";
+      items.forEach(g => {
+        const isDone = collected.has(g.id);
+        const row = document.createElement("div");
+        row.className = "gift-row" + (isDone ? " collected" : "");
+        row.innerHTML = `
+          <input type="checkbox" class="gift-chk" ${isDone ? "checked" : ""} />
+          <span>#${g.num} (${g.rawName})</span>
+          <span class="gift-coord">${Math.round(g.x)}, ${Math.round(g.z)}</span>
         `;
-        allBtn.onclick = () => {
-          state.activeRegion = null;
-          updateRegionBanner();
-          renderSidebar();
-          fitGiftsInView(GIFTS, true);
-          closeMobileSidebar();
-        };
-        sidebarList.appendChild(allBtn);
-
-        for (const reg of REGIONS) {
-          const regGifts = GIFTS.filter(g => g.region === reg.id);
-          if (q && !reg.name.toLowerCase().includes(q) && !regGifts.some(g => String(g.id).includes(q))) {
-            continue;
-          }
-          const colCount = regGifts.filter(g => state.collected.has(g.id)).length;
-          const isAllDone = colCount === regGifts.length;
-          const isActive = state.activeRegion === reg.id;
-
-          const btn = document.createElement("button");
-          btn.className = `w-full flex items-center justify-between px-3 py-2 rounded-xl text-left text-xs sm:text-sm transition ${
-            isActive
-              ? "bg-zinc-800 border border-zinc-600 text-white font-semibold"
-              : "hover:bg-zinc-800/60 text-zinc-300 border border-transparent"
-          }`;
-          btn.innerHTML = `
-            <span class="flex items-center gap-2.5 truncate">
-              <span class="w-3 h-3 rounded-full shrink-0 ring-2 ring-zinc-950" style="background:${reg.color}"></span>
-              <span class="truncate">${reg.name}</span>
-            </span>
-            <span class="text-[11px] font-mono px-1.5 py-0.5 rounded-md ${
-              isAllDone ? "bg-emerald-500/20 text-emerald-400" : "bg-zinc-950/70 text-zinc-400"
-            }">${colCount}/${regGifts.length}</span>
-          `;
-          btn.onclick = () => {
-            state.activeRegion = reg.id;
-            updateRegionBanner();
-            renderSidebar();
-            fitGiftsInView(regGifts, true);
-            closeMobileSidebar();
-          };
-          sidebarList.appendChild(btn);
-        }
-      } else {
-        // Gift List Tab
-        const list = getVisibleGifts();
-        if (!list.length) {
-          sidebarList.innerHTML = `<div class="p-6 text-center text-xs text-zinc-500">Eşleşen hediye bulunamadı.</div>`;
-          return;
-        }
-        for (const g of list) {
-          const reg = REGION_MAP[g.region];
-          const isCol = state.collected.has(g.id);
-          const isSel = state.selectedGiftId === g.id;
-
-          const row = document.createElement("div");
-          row.className = `flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl cursor-pointer transition ${
-            isSel
-              ? "bg-sky-600/20 border border-sky-500/50"
-              : "hover:bg-zinc-800/70 border border-transparent"
-          }`;
-          row.innerHTML = `
-            <div class="flex items-center gap-2.5 min-w-0">
-              <span class="w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-bold text-white shrink-0" style="background:${isCol ? "#22c55e" : reg.color}">
-                ${isCol ? "✓" : g.id}
-              </span>
-              <div class="min-w-0">
-                <div class="text-xs font-semibold text-zinc-100 truncate ${isCol ? "line-through text-zinc-400" : ""}">
-                  ${g.region} #${g.id}
-                </div>
-                <div class="text-[10px] text-zinc-500 font-mono truncate">
-                  X:${Math.round(g.x)} Y:${Math.round(g.y)} Z:${Math.round(g.z)}
-                </div>
-              </div>
-            </div>
-            <button class="p-1.5 rounded-lg hover:bg-zinc-700 text-xs transition ${isCol ? "text-emerald-400" : "text-zinc-500"}" title="Toplandı İşaretle">
-              ${isCol ? "✓" : "○"}
-            </button>
-          `;
-          row.onclick = (e) => {
-            if (e.target.closest("button")) {
-              toggleCollected(g.id);
-              return;
-            }
-            selectGift(g.id, true);
-            closeMobileSidebar();
-          };
-          sidebarList.appendChild(row);
-        }
-      }
-    }
-
-    function selectGift(giftId, focusCamera = false) {
-      const g = GIFTS.find(item => item.id === giftId);
-      if (!g) {
-        state.selectedGiftId = null;
-        giftInfoCard.classList.add("hidden");
-        render();
-        return;
-      }
-      state.selectedGiftId = g.id;
-      const reg = REGION_MAP[g.region];
-      const isCol = state.collected.has(g.id);
-
-      const badge = document.getElementById("infoPinBadge");
-      badge.textContent = isCol ? "✓" : "#" + g.id;
-      badge.style.backgroundColor = isCol ? "#22c55e" : reg.color;
-
-      document.getElementById("infoTitle").textContent = `${g.region} #${g.id}`;
-      document.getElementById("infoObjName").textContent = g.obj;
-      document.getElementById("infoX").textContent = g.x.toFixed(1);
-      document.getElementById("infoY").textContent = g.y.toFixed(1);
-      document.getElementById("infoZ").textContent = g.z.toFixed(1);
-
-      const heightBadge = document.getElementById("infoHeightBadge");
-      if (g.y >= 50) {
-        heightBadge.className = "mt-2.5 px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-2 bg-amber-500/15 border border-amber-500/30 text-amber-300";
-        heightBadge.innerHTML = `<span>▲</span><span>Yüksek Konum / Tepe veya Çatı (Drone önerilir)</span>`;
-      } else if (g.y <= -20) {
-        heightBadge.className = "mt-2.5 px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-2 bg-sky-500/15 border border-sky-500/30 text-sky-300";
-        heightBadge.innerHTML = `<span>▼</span><span>Alt Seviye / Vadi</span>`;
-      } else {
-        heightBadge.className = "mt-2.5 px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-2 bg-zinc-800/80 border border-zinc-700 text-zinc-300";
-        heightBadge.innerHTML = `<span>●</span><span>Zemin Seviyesi</span>`;
-      }
-
-      const btnCol = document.getElementById("btnToggleCollect");
-      const btnColTxt = document.getElementById("btnToggleCollectText");
-      if (isCol) {
-        btnCol.className = "mt-3 w-full py-2.5 px-3 rounded-xl font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 transition shadow-md bg-zinc-800 hover:bg-zinc-700 text-emerald-400 border border-emerald-500/40";
-        btnColTxt.textContent = "✓ Toplandı (İşareti Kaldır)";
-      } else {
-        btnCol.className = "mt-3 w-full py-2.5 px-3 rounded-xl font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 transition shadow-md bg-emerald-600 hover:bg-emerald-500 text-white";
-        btnColTxt.textContent = "Toplandı Olarak İşaretle";
-      }
-
-      giftInfoCard.classList.remove("hidden");
-
-      if (focusCamera) {
-        state.targetCam = {
-          x: g.x,
-          z: g.z,
-          zoom: Math.max(state.cam.zoom, 0.22)
-        };
-        startAnimLoop();
-      } else {
-        render();
-      }
-      renderSidebar();
-    }
-
-    function toggleCollected(giftId) {
-      if (state.collected.has(giftId)) {
-        state.collected.delete(giftId);
-      } else {
-        state.collected.add(giftId);
-      }
-      saveProgress();
-      updateProgressUI();
-      if (state.selectedGiftId === giftId) {
-        selectGift(giftId, false);
-      } else {
-        renderSidebar();
-        render();
-      }
-    }
-
-    // =========================================================================
-    // 7. INTERACTION: PAN, ZOOM, CLICK, TOUCH
-    // =========================================================================
-    let isDragging = false;
-    let dragMoved = false;
-    let dragStart = { x: 0, y: 0 };
-    let camStart = { x: 0, z: 0 };
-
-    function findGiftAtScreen(sx, sy) {
-      const visible = getVisibleGifts();
-      const hitRadius = state.calib.pinSize + 6;
-      // Search in reverse so top-most pin wins
-      for (let i = visible.length - 1; i >= 0; i--) {
-        const g = visible[i];
-        const p = worldToScreen(g.x, g.z);
-        if (Math.hypot(p.x - sx, p.y - sy) <= hitRadius) {
-          return g;
-        }
-      }
-      return null;
-    }
-
-    canvas.addEventListener("mousedown", (e) => {
-      if (e.button !== 0) return;
-      state.targetCam = null;
-      isDragging = true;
-      dragMoved = false;
-      dragStart = { x: e.clientX, y: e.clientY };
-      camStart = { x: state.cam.x, z: state.cam.z };
-    });
-
-    window.addEventListener("mousemove", (e) => {
-      const rect = canvas.getBoundingClientRect();
-      const sx = e.clientX - rect.left;
-      const sy = e.clientY - rect.top;
-
-      if (isDragging) {
-        const dx = e.clientX - dragStart.x;
-        const dy = e.clientY - dragStart.y;
-        if (Math.hypot(dx, dy) > 4) dragMoved = true;
-        state.cam.x = camStart.x - dx / state.cam.zoom;
-        state.cam.z = camStart.z + dy / state.cam.zoom;
-        render();
-        return;
-      }
-
-      if (sx >= 0 && sy >= 0 && sx <= viewW && sy <= viewH) {
-        const wPos = screenToWorld(sx, sy);
-        document.getElementById("cursorCoords").textContent =
-          `X: ${Math.round(wPos.x)} | Z: ${Math.round(wPos.z)}`;
-
-        const hit = findGiftAtScreen(sx, sy);
-        const newHover = hit ? hit.id : null;
-        if (newHover !== state.hoveredGiftId) {
-          state.hoveredGiftId = newHover;
-          canvas.style.cursor = newHover ? "pointer" : "grab";
-          render();
-        }
-      }
-    });
-
-    window.addEventListener("mouseup", (e) => {
-      if (!isDragging) return;
-      isDragging = false;
-      if (!dragMoved) {
-        const rect = canvas.getBoundingClientRect();
-        const sx = e.clientX - rect.left;
-        const sy = e.clientY - rect.top;
-        const hit = findGiftAtScreen(sx, sy);
-        if (hit) {
-          selectGift(hit.id, false);
-        } else if (state.selectedGiftId !== null) {
-          selectGift(null, false);
-        }
-      }
-    });
-
-    // Wheel zoom centered on cursor
-    canvas.addEventListener("wheel", (e) => {
-      e.preventDefault();
-      state.targetCam = null;
-      const rect = canvas.getBoundingClientRect();
-      const sx = e.clientX - rect.left;
-      const sy = e.clientY - rect.top;
-      const before = screenToWorld(sx, sy);
-
-      const factor = e.deltaY < 0 ? 1.15 : 1 / 1.15;
-      state.cam.zoom = Math.min(Math.max(state.cam.zoom * factor, 0.012), 2.5);
-
-      const after = screenToWorld(sx, sy);
-      state.cam.x += before.x - after.x;
-      state.cam.z += before.z - after.z;
-      render();
-    }, { passive: false });
-
-    // Touch pan & pinch zoom
-    let lastTouchDist = null;
-    let lastTouchMid = null;
-    let touchMoved = false;
-
-    canvas.addEventListener("touchstart", (e) => {
-      state.targetCam = null;
-      touchMoved = false;
-      if (e.touches.length === 1) {
-        isDragging = true;
-        dragStart = { x: e.touches[0].clientX, y: e.touches[0].clientY };
-        camStart = { x: state.cam.x, z: state.cam.z };
-      } else if (e.touches.length === 2) {
-        isDragging = false;
-        const t1 = e.touches[0], t2 = e.touches[1];
-        lastTouchDist = Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
-        lastTouchMid = { x: (t1.clientX + t2.clientX) / 2, y: (t1.clientY + t2.clientY) / 2 };
-      }
-    }, { passive: true });
-
-    canvas.addEventListener("touchmove", (e) => {
-      e.preventDefault();
-      if (e.touches.length === 1 && isDragging) {
-        const dx = e.touches[0].clientX - dragStart.x;
-        const dy = e.touches[0].clientY - dragStart.y;
-        if (Math.hypot(dx, dy) > 5) touchMoved = true;
-        state.cam.x = camStart.x - dx / state.cam.zoom;
-        state.cam.z = camStart.z + dy / state.cam.zoom;
-        render();
-      } else if (e.touches.length === 2 && lastTouchDist) {
-        touchMoved = true;
-        const t1 = e.touches[0], t2 = e.touches[1];
-        const dist = Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
-        const mid = { x: (t1.clientX + t2.clientX) / 2, y: (t1.clientY + t2.clientY) / 2 };
-
-        const rect = canvas.getBoundingClientRect();
-        const sx = mid.x - rect.left;
-        const sy = mid.y - rect.top;
-        const before = screenToWorld(sx, sy);
-
-        const factor = dist / lastTouchDist;
-        state.cam.zoom = Math.min(Math.max(state.cam.zoom * factor, 0.012), 2.5);
-
-        const after = screenToWorld(sx, sy);
-        state.cam.x += before.x - after.x;
-        state.cam.z += before.z - after.z;
-
-        // Also pan with midpoint movement
-        state.cam.x -= (mid.x - lastTouchMid.x) / state.cam.zoom;
-        state.cam.z += (mid.y - lastTouchMid.y) / state.cam.zoom;
-
-        lastTouchDist = dist;
-        lastTouchMid = mid;
-        render();
-      }
-    }, { passive: false });
-
-    canvas.addEventListener("touchend", (e) => {
-      if (e.touches.length === 0) {
-        if (!touchMoved && e.changedTouches.length === 1) {
-          const rect = canvas.getBoundingClientRect();
-          const sx = e.changedTouches[0].clientX - rect.left;
-          const sy = e.changedTouches[0].clientY - rect.top;
-          const hit = findGiftAtScreen(sx, sy);
-          if (hit) selectGift(hit.id, false);
-          else if (state.selectedGiftId !== null) selectGift(null, false);
-        }
-        isDragging = false;
-        lastTouchDist = null;
-        lastTouchMid = null;
-      }
-    });
-
-    // =========================================================================
-    // 8. IMAGE UPLOAD & DRAG-AND-DROP
-    // =========================================================================
-    function loadMapImageFile(file) {
-      if (!file || !file.type.startsWith("image/")) {
-        showToast("Lütfen geçerli bir görsel dosyası (JPG/PNG) seç.");
-        return;
-      }
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        const img = new Image();
-        img.onload = () => {
-          state.bgImage = img;
-          state.bgFileName = file.name;
-          document.getElementById("bgStatusText").textContent = `Arka Plan: ${file.name} (${img.naturalWidth}×${img.naturalHeight})`;
-          showToast(`${file.name} yüklendi ve otomatik hizalandı!`);
-          fitGiftsInView(GIFTS, true);
-        };
-        img.onerror = () => showToast("Görsel yüklenirken hata oluştu.");
-        img.src = ev.target.result;
-      };
-      reader.readAsDataURL(file);
-    }
-
-    document.getElementById("btnUploadMap").onclick = () => mapFileInput.click();
-    mapFileInput.onchange = (e) => {
-      if (e.target.files && e.target.files[0]) {
-        loadMapImageFile(e.target.files[0]);
-        e.target.value = "";
-      }
-    };
-
-    // Drag & Drop on viewport
-    let dragCounter = 0;
-    viewportContainer.addEventListener("dragenter", (e) => {
-      e.preventDefault();
-      dragCounter++;
-      dropOverlay.classList.remove("hidden");
-    });
-    viewportContainer.addEventListener("dragover", (e) => {
-      e.preventDefault();
-    });
-    viewportContainer.addEventListener("dragleave", (e) => {
-      e.preventDefault();
-      dragCounter--;
-      if (dragCounter <= 0) {
-        dragCounter = 0;
-        dropOverlay.classList.add("hidden");
-      }
-    });
-    viewportContainer.addEventListener("drop", (e) => {
-      e.preventDefault();
-      dragCounter = 0;
-      dropOverlay.classList.add("hidden");
-      if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-        loadMapImageFile(e.dataTransfer.files[0]);
-      }
-    });
-
-    // =========================================================================
-    // 9. CALIBRATION PANEL CONTROLS
-    // =========================================================================
-    const rngU0 = document.getElementById("rngU0");
-    const rngV0 = document.getElementById("rngV0");
-    const rngScaleX = document.getElementById("rngScaleX");
-    const rngScaleZ = document.getElementById("rngScaleZ");
-    const chkLockRatio = document.getElementById("chkLockRatio");
-    const rngOpacity = document.getElementById("rngOpacity");
-    const rngPinSize = document.getElementById("rngPinSize");
-
-    function syncCalibUI() {
-      rngU0.value = state.calib.u0;
-      rngV0.value = state.calib.v0;
-      rngScaleX.value = state.calib.scaleX;
-      rngScaleZ.value = state.calib.scaleZ;
-      chkLockRatio.checked = state.calib.lockRatio;
-      rngOpacity.value = state.calib.opacity;
-      rngPinSize.value = state.calib.pinSize;
-
-      document.getElementById("valU0").textContent = state.calib.u0.toFixed(4);
-      document.getElementById("valV0").textContent = state.calib.v0.toFixed(4);
-      document.getElementById("valScaleX").textContent = state.calib.scaleX.toFixed(8);
-      document.getElementById("valScaleZ").textContent = state.calib.scaleZ.toFixed(8);
-      document.getElementById("valOpacity").textContent = Math.round(state.calib.opacity * 100) + "%";
-      document.getElementById("valPinSize").textContent = state.calib.pinSize + " px";
-      render();
-    }
-
-    rngU0.oninput = () => { state.calib.u0 = parseFloat(rngU0.value); syncCalibUI(); };
-    rngV0.oninput = () => { state.calib.v0 = parseFloat(rngV0.value); syncCalibUI(); };
-    rngScaleX.oninput = () => {
-      state.calib.scaleX = parseFloat(rngScaleX.value);
-      if (state.calib.lockRatio) state.calib.scaleZ = state.calib.scaleX;
-      syncCalibUI();
-    };
-    rngScaleZ.oninput = () => {
-      state.calib.scaleZ = parseFloat(rngScaleZ.value);
-      if (state.calib.lockRatio) state.calib.scaleX = state.calib.scaleZ;
-      syncCalibUI();
-    };
-    chkLockRatio.onchange = () => {
-      state.calib.lockRatio = chkLockRatio.checked;
-      if (state.calib.lockRatio) {
-        state.calib.scaleZ = state.calib.scaleX;
-        syncCalibUI();
-      }
-    };
-    rngOpacity.oninput = () => { state.calib.opacity = parseFloat(rngOpacity.value); syncCalibUI(); };
-    rngPinSize.oninput = () => { state.calib.pinSize = parseInt(rngPinSize.value, 10); syncCalibUI(); };
-
-    document.querySelectorAll("[data-nudge]").forEach(btn => {
-      btn.onclick = () => {
-        const key = btn.getAttribute("data-nudge");
-        const delta = parseFloat(btn.getAttribute("data-delta"));
-        state.calib[key] = +(state.calib[key] + delta).toFixed(8);
-        if (state.calib.lockRatio && key === "scaleX") state.calib.scaleZ = state.calib.scaleX;
-        if (state.calib.lockRatio && key === "scaleZ") state.calib.scaleX = state.calib.scaleZ;
-        syncCalibUI();
-      };
-    });
-
-    document.getElementById("btnResetCalib").onclick = () => {
-      state.calib = { ...DEFAULT_CALIB };
-      syncCalibUI();
-      showToast("Hizalama ayarları varsayılana sıfırlandı.");
-    };
-
-    document.getElementById("btnToggleCalib").onclick = () => calibPanel.classList.toggle("hidden");
-    document.getElementById("btnCloseCalib").onclick = () => calibPanel.classList.add("hidden");
-
-    // =========================================================================
-    // 10. HIGH-RESOLUTION PNG EXPORT
-    // =========================================================================
-    document.getElementById("btnExportPng").onclick = () => {
-      try {
-        const visible = getVisibleGifts();
-        const legendH = 110;
-        let outW = 2400;
-        let outH = 1500;
-
-        let xMin, xMax, zMin, zMax;
-
-        if (state.bgImage) {
-          outW = Math.min(Math.max(state.bgImage.naturalWidth, 2000), 3200);
-          outH = Math.round(outW * (state.bgImage.naturalHeight / state.bgImage.naturalWidth));
-          const b = getBgWorldBounds();
-          xMin = b.xMin; xMax = b.xMax; zMin = b.zMin; zMax = b.zMax;
-        } else {
-          let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
-          for (const g of visible.length ? visible : GIFTS) {
-            if (g.x < minX) minX = g.x;
-            if (g.x > maxX) maxX = g.x;
-            if (g.z < minZ) minZ = g.z;
-            if (g.z > maxZ) maxZ = g.z;
-          }
-          const padX = Math.max((maxX - minX) * 0.12, 800);
-          const padZ = Math.max((maxZ - minZ) * 0.12, 800);
-          xMin = minX - padX; xMax = maxX + padX;
-          zMin = minZ - padZ; zMax = maxZ + padZ;
-          outH = Math.round(outW * ((zMax - zMin) / (xMax - xMin)));
-          outH = Math.min(Math.max(outH, 1200), 2600);
-        }
-
-        const off = document.createElement("canvas");
-        off.width = outW;
-        off.height = outH + legendH;
-        const octx = off.getContext("2d");
-
-        // Background
-        octx.fillStyle = "#09090b";
-        octx.fillRect(0, 0, off.width, off.height);
-
-        const toPx = (wx, wz) => ({
-          x: ((wx - xMin) / (xMax - xMin)) * outW,
-          y: ((zMax - wz) / (zMax - zMin)) * outH
+        row.querySelector(".gift-chk").addEventListener("click", (e) => {
+          e.stopPropagation();
+          toggleCollected(g.id);
         });
+        row.addEventListener("click", () => {
+          focusGift(g);
+          if (window.innerWidth <= 768) sidebar.classList.add("closed");
+        });
+        list.appendChild(row);
+      });
 
-        if (state.bgImage) {
-          octx.drawImage(state.bgImage, 0, 0, outW, outH);
-        } else {
-          // Subtle grid
-          octx.strokeStyle = "rgba(63, 63, 70, 0.35)";
-          octx.lineWidth = 1.5;
-          const step = 2000;
-          for (let x = Math.floor(xMin / step) * step; x <= xMax; x += step) {
-            const p = toPx(x, 0);
-            octx.beginPath(); octx.moveTo(p.x, 0); octx.lineTo(p.x, outH); octx.stroke();
-          }
-          for (let z = Math.floor(zMin / step) * step; z <= zMax; z += step) {
-            const p = toPx(0, z);
-            octx.beginPath(); octx.moveTo(0, p.y); octx.lineTo(outW, p.y); octx.stroke();
-          }
-        }
+      card.appendChild(header);
+      card.appendChild(list);
+      regionList.appendChild(card);
+    });
+  }
 
-        // Draw region labels
-        const groups = new Map();
-        for (const g of visible) {
-          if (!groups.has(g.region)) groups.set(g.region, []);
-          groups.get(g.region).push(g);
-        }
-        for (const [regId, list] of groups.entries()) {
-          const reg = REGION_MAP[regId];
-          let sx = 0, sz = 0;
-          for (const g of list) { sx += g.x; sz += g.z; }
-          const c = toPx(sx / list.length, sz / list.length);
-          octx.save();
-          octx.font = "800 22px Inter, sans-serif";
-          octx.textAlign = "center";
-          octx.textBaseline = "bottom";
-          octx.lineWidth = 6;
-          octx.strokeStyle = "rgba(9,9,11,0.92)";
-          const txt = `${reg.name} (${list.length})`;
-          octx.strokeText(txt, c.x, c.y - 26);
-          octx.fillStyle = reg.color;
-          octx.fillText(txt, c.x, c.y - 26);
-          octx.restore();
-        }
+  // === KALİBRASYON KONTROLLERİ ===
+  function syncCalUI() {
+    slU0.value = cal.u0;
+    slV0.value = cal.v0;
+    slSX.value = cal.scaleX;
+    slSZ.value = cal.scaleZ;
+    valU0.textContent = cal.u0.toFixed(4);
+    valV0.textContent = cal.v0.toFixed(4);
+    valSX.textContent = cal.scaleX.toFixed(7);
+    valSZ.textContent = cal.scaleZ.toFixed(7);
+    lockRatioEl.checked = cal.lockRatio;
+    groupSZ.style.opacity = cal.lockRatio ? "0.45" : "1";
+    slSZ.disabled = cal.lockRatio;
+  }
 
-        // Draw pins
-        const pinR = Math.round(outW * 0.0072);
-        for (const g of visible) {
-          const p = toPx(g.x, g.z);
-          const isCol = state.collected.has(g.id);
-          const reg = REGION_MAP[g.region];
-          octx.save();
-          octx.beginPath();
-          octx.arc(p.x, p.y, pinR + 2.5, 0, Math.PI * 2);
-          octx.fillStyle = "rgba(9,9,11,0.9)";
-          octx.fill();
+  function saveCal() {
+    localStorage.setItem(STORAGE_CAL, JSON.stringify(cal));
+    syncCalUI();
+    draw();
+  }
 
-          octx.beginPath();
-          octx.arc(p.x, p.y, pinR, 0, Math.PI * 2);
-          octx.fillStyle = isCol ? "#22c55e" : reg.color;
-          octx.fill();
-          octx.lineWidth = 2.5;
-          octx.strokeStyle = "#ffffff";
-          octx.stroke();
+  slU0.addEventListener("input", () => { cal.u0 = parseFloat(slU0.value); saveCal(); });
+  slV0.addEventListener("input", () => { cal.v0 = parseFloat(slV0.value); saveCal(); });
+  slSX.addEventListener("input", () => {
+    cal.scaleX = parseFloat(slSX.value);
+    if (cal.lockRatio) cal.scaleZ = cal.scaleX;
+    saveCal();
+  });
+  slSZ.addEventListener("input", () => { cal.scaleZ = parseFloat(slSZ.value); saveCal(); });
+  lockRatioEl.addEventListener("change", () => {
+    cal.lockRatio = lockRatioEl.checked;
+    if (cal.lockRatio) cal.scaleZ = cal.scaleX;
+    saveCal();
+  });
 
-          octx.fillStyle = "#ffffff";
-          octx.textAlign = "center";
-          octx.textBaseline = "middle";
-          octx.font = `800 ${Math.round(pinR * 0.9)}px Inter, sans-serif`;
-          octx.lineWidth = 3;
-          octx.strokeStyle = "rgba(0,0,0,0.7)";
-          const lbl = isCol ? "✓" : String(g.id);
-          octx.strokeText(lbl, p.x, p.y + 1);
-          octx.fillText(lbl, p.x, p.y + 1);
-          octx.restore();
-        }
+  document.querySelectorAll(".nudge-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const key = btn.dataset.key;
+      const step = parseFloat(btn.dataset.step);
+      cal[key] = Number((cal[key] + step).toFixed(7));
+      if (key === "scaleX" && cal.lockRatio) cal.scaleZ = cal.scaleX;
+      saveCal();
+    });
+  });
 
-        // Bottom Legend Bar
-        octx.fillStyle = "#18181b";
-        octx.fillRect(0, outH, outW, legendH);
-        octx.strokeStyle = "#27272a";
-        octx.lineWidth = 2;
-        octx.beginPath(); octx.moveTo(0, outH); octx.lineTo(outW, outH); octx.stroke();
+  document.getElementById("resetCalBtn").addEventListener("click", () => {
+    cal = { ...DEFAULT_CAL };
+    localStorage.removeItem(STORAGE_CAL);
+    syncCalUI();
+    draw();
+  });
 
-        octx.fillStyle = "#ffffff";
-        octx.font = "800 24px Inter, sans-serif";
-        octx.textAlign = "left";
-        octx.textBaseline = "top";
-        octx.fillText("CPM2 Focus Etkinliği — 60 Hediye Haritası", 28, outH + 16);
+  // === PNG DIŞA AKTARMA ===
+  document.getElementById("exportPngBtn").addEventListener("click", () => {
+    const out = document.createElement("canvas");
+    out.width = imgW;
+    out.height = imgH;
+    const octx = out.getContext("2d");
 
-        octx.fillStyle = "#a1a1aa";
-        octx.font = "600 16px Inter, sans-serif";
-        octx.textAlign = "right";
-        octx.fillText(`Toplanan: ${state.collected.size} / 60`, outW - 28, outH + 20);
+    if (bgImg) {
+      octx.drawImage(bgImg, 0, 0, imgW, imgH);
+    } else {
+      octx.fillStyle = "#0b0f17";
+      octx.fillRect(0, 0, imgW, imgH);
+    }
 
-        // Region legend pills
-        let lx = 28;
-        const ly = outH + 62;
-        octx.textAlign = "left";
-        octx.textBaseline = "middle";
-        octx.font = "600 15px Inter, sans-serif";
-        for (const reg of REGIONS) {
-          const cnt = GIFTS.filter(g => g.region === reg.id).length;
-          const label = `${reg.name} (${cnt})`;
-          const tw = octx.measureText(label).width;
-          if (lx + tw + 36 > outW - 20) break;
-          octx.beginPath();
-          octx.arc(lx + 7, ly, 7, 0, Math.PI * 2);
-          octx.fillStyle = reg.color;
-          octx.fill();
-          octx.fillStyle = "#e4e4e7";
-          octx.fillText(label, lx + 20, ly);
-          lx += tw + 38;
-        }
+    const pinR = Math.max(18, Math.round(imgW * 0.0065));
+    RAW_GIFTS.forEach(g => {
+      const { ix, iy } = worldToImg(g.x, g.z);
+      const color = REGION_META[g.region].color;
+      octx.beginPath();
+      octx.arc(ix, iy, pinR, 0, Math.PI * 2);
+      octx.fillStyle = color;
+      octx.fill();
+      octx.lineWidth = Math.max(3, pinR * 0.16);
+      octx.strokeStyle = "#ffffff";
+      octx.stroke();
 
-        const link = document.createElement("a");
-        link.download = "CPM2_60_Hediye_Haritasi.png";
-        link.href = off.toDataURL("image/png");
-        link.click();
-        showToast("CPM2_60_Hediye_Haritasi.png indirildi!");
-      } catch (err) {
-        console.error(err);
-        showToast("PNG dışa aktarılırken hata oluştu.");
+      octx.fillStyle = "#ffffff";
+      octx.font = `700 ${Math.round(pinR * 1.05)}px system-ui, sans-serif`;
+      octx.textAlign = "center";
+      octx.textBaseline = "middle";
+      octx.fillText(String(g.num), ix, iy + 1);
+    });
+
+    try {
+      const link = document.createElement("a");
+      link.download = "CPM2_Focus_60_Hediye_Haritasi.png";
+      link.href = out.toDataURL("image/png");
+      link.click();
+    } catch (err) {
+      alert("PNG dışa aktarma tarayıcı güvenlik politikası nedeniyle engellendi. Görseli manuel yükleyip tekrar deneyebilirsin.");
+    }
+  });
+
+  // === FARE VE DOKUNMATİK ETKİLEŞİM ===
+  let isDragging = false;
+  let moved = false;
+  let dragStart = { x: 0, y: 0, ox: 0, oy: 0 };
+  let pinchDist = 0;
+
+  function findGiftAt(sx, sy) {
+    const visible = getVisibleGifts();
+    let best = null, bestD = 20;
+    visible.forEach(g => {
+      const p = worldToScreen(g.x, g.z);
+      const d = Math.hypot(p.sx - sx, p.sy - sy);
+      if (d < bestD) { bestD = d; best = g; }
+    });
+    return best;
+  }
+
+  function zoomAt(factor, cx, cy) {
+    const newZoom = Math.max(0.08, Math.min(8, view.zoom * factor));
+    const ratio = newZoom / view.zoom;
+    view.ox = cx - (cx - view.ox) * ratio;
+    view.oy = cy - (cy - view.oy) * ratio;
+    view.zoom = newZoom;
+    draw();
+  }
+
+  canvas.addEventListener("mousedown", (e) => {
+    isDragging = true; moved = false;
+    dragStart = { x: e.clientX, y: e.clientY, ox: view.ox, oy: view.oy };
+  });
+
+  window.addEventListener("mousemove", (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const sx = e.clientX - rect.left;
+    const sy = e.clientY - rect.top;
+    if (sx >= 0 && sy >= 0 && sx <= rect.width && sy <= rect.height) {
+      lastMouseWorld = screenToWorld(sx, sy);
+      updateStatus();
+    }
+    if (!isDragging) return;
+    const dx = e.clientX - dragStart.x;
+    const dy = e.clientY - dragStart.y;
+    if (Math.hypot(dx, dy) > 4) moved = true;
+    view.ox = dragStart.ox + dx;
+    view.oy = dragStart.oy + dy;
+    draw();
+  });
+
+  window.addEventListener("mouseup", (e) => {
+    if (isDragging && !moved) {
+      const rect = canvas.getBoundingClientRect();
+      const hit = findGiftAt(e.clientX - rect.left, e.clientY - rect.top);
+      if (hit) {
+        selectedGiftId = hit.id;
+        showInfoCard(hit);
+        draw();
+      } else {
+        selectedGiftId = null;
+        infoCard.classList.remove("open");
+        draw();
       }
-    };
-
-    // =========================================================================
-    // 11. EVENT LISTENERS & INIT
-    // =========================================================================
-    function openMobileSidebar() {
-      sidebar.classList.remove("-translate-x-full");
-      sidebarBackdrop.classList.remove("hidden");
     }
-    function closeMobileSidebar() {
-      sidebar.classList.add("-translate-x-full");
-      sidebarBackdrop.classList.add("hidden");
+    isDragging = false;
+  });
+
+  canvas.addEventListener("wheel", (e) => {
+    e.preventDefault();
+    const rect = canvas.getBoundingClientRect();
+    const factor = e.deltaY < 0 ? 1.18 : 1 / 1.18;
+    zoomAt(factor, e.clientX - rect.left, e.clientY - rect.top);
+  }, { passive: false });
+
+  // Dokunmatik (Mobil Pan + Pinch Zoom)
+  canvas.addEventListener("touchstart", (e) => {
+    if (e.touches.length === 1) {
+      isDragging = true; moved = false;
+      const t = e.touches[0];
+      dragStart = { x: t.clientX, y: t.clientY, ox: view.ox, oy: view.oy };
+    } else if (e.touches.length === 2) {
+      isDragging = false;
+      pinchDist = Math.hypot(
+        e.touches[0].clientX - e.touches[1].clientX,
+        e.touches[0].clientY - e.touches[1].clientY
+      );
     }
+  }, { passive: false });
 
-    document.getElementById("btnToggleSidebar").onclick = () => {
-      if (sidebar.classList.contains("-translate-x-full")) openMobileSidebar();
-      else closeMobileSidebar();
-    };
-    sidebarBackdrop.onclick = closeMobileSidebar;
-
-    tabRegions.onclick = () => {
-      state.activeTab = "regions";
-      tabRegions.className = "flex-1 py-2.5 text-center border-b-2 border-sky-500 text-sky-400 bg-zinc-900/50 transition";
-      tabGifts.className = "flex-1 py-2.5 text-center border-b-2 border-transparent text-zinc-400 hover:text-zinc-200 transition";
-      renderSidebar();
-    };
-    tabGifts.onclick = () => {
-      state.activeTab = "gifts";
-      tabGifts.className = "flex-1 py-2.5 text-center border-b-2 border-sky-500 text-sky-400 bg-zinc-900/50 transition";
-      tabRegions.className = "flex-1 py-2.5 text-center border-b-2 border-transparent text-zinc-400 hover:text-zinc-200 transition";
-      renderSidebar();
-    };
-
-    searchInput.oninput = () => {
-      state.searchQuery = searchInput.value;
-      btnClearSearch.classList.toggle("hidden", !state.searchQuery);
-      renderSidebar();
-      render();
-    };
-    btnClearSearch.onclick = () => {
-      searchInput.value = "";
-      state.searchQuery = "";
-      btnClearSearch.classList.add("hidden");
-      renderSidebar();
-      render();
-    };
-
-    chkHideCollected.onchange = () => {
-      state.hideCollected = chkHideCollected.checked;
-      renderSidebar();
-      render();
-    };
-
-    function clearRegionFilter() {
-      state.activeRegion = null;
-      updateRegionBanner();
-      renderSidebar();
-      fitGiftsInView(GIFTS, true);
+  canvas.addEventListener("touchmove", (e) => {
+    e.preventDefault();
+    const rect = canvas.getBoundingClientRect();
+    if (e.touches.length === 1 && isDragging) {
+      const t = e.touches[0];
+      const dx = t.clientX - dragStart.x;
+      const dy = t.clientY - dragStart.y;
+      if (Math.hypot(dx, dy) > 5) moved = true;
+      view.ox = dragStart.ox + dx;
+      view.oy = dragStart.oy + dy;
+      lastMouseWorld = screenToWorld(t.clientX - rect.left, t.clientY - rect.top);
+      updateStatus();
+      draw();
+    } else if (e.touches.length === 2) {
+      const newDist = Math.hypot(
+        e.touches[0].clientX - e.touches[1].clientX,
+        e.touches[0].clientY - e.touches[1].clientY
+      );
+      if (pinchDist > 0) {
+        const mx = (e.touches[0].clientX + e.touches[1].clientX) / 2 - rect.left;
+        const my = (e.touches[0].clientY + e.touches[1].clientY) / 2 - rect.top;
+        zoomAt(newDist / pinchDist, mx, my);
+      }
+      pinchDist = newDist;
     }
-    btnShowAllRegions.onclick = clearRegionFilter;
-    document.getElementById("btnClearRegionBanner").onclick = clearRegionFilter;
+  }, { passive: false });
 
-    document.getElementById("btnCloseInfo").onclick = () => selectGift(null, false);
-    document.getElementById("btnToggleCollect").onclick = () => {
-      if (state.selectedGiftId !== null) toggleCollected(state.selectedGiftId);
-    };
+  canvas.addEventListener("touchend", (e) => {
+    if (isDragging && !moved && e.changedTouches.length === 1) {
+      const t = e.changedTouches[0];
+      const rect = canvas.getBoundingClientRect();
+      const hit = findGiftAt(t.clientX - rect.left, t.clientY - rect.top);
+      if (hit) {
+        selectedGiftId = hit.id;
+        showInfoCard(hit);
+        draw();
+      } else {
+        selectedGiftId = null;
+        infoCard.classList.remove("open");
+        draw();
+      }
+    }
+    if (e.touches.length < 2) pinchDist = 0;
+    if (e.touches.length === 0) isDragging = false;
+  });
 
-    // Zoom buttons
-    document.getElementById("btnZoomIn").onclick = () => {
-      state.targetCam = {
-        x: state.cam.x,
-        z: state.cam.z,
-        zoom: Math.min(state.cam.zoom * 1.45, 2.5)
-      };
-      startAnimLoop();
-    };
-    document.getElementById("btnZoomOut").onclick = () => {
-      state.targetCam = {
-        x: state.cam.x,
-        z: state.cam.z,
-        zoom: Math.max(state.cam.zoom / 1.45, 0.012)
-      };
-      startAnimLoop();
-    };
-    document.getElementById("btnFitAll").onclick = () => {
-      fitGiftsInView(getVisibleGifts().length ? getVisibleGifts() : GIFTS, true);
-    };
+  // Sürükle-bırak harita yükleme
+  canvasWrap.addEventListener("dragover", (e) => e.preventDefault());
+  canvasWrap.addEventListener("drop", (e) => {
+    e.preventDefault();
+    const file = e.dataTransfer.files?.[0];
+    if (file && file.type.startsWith("image/")) loadImageFromFile(file);
+  });
 
-    // Reset progress modal
-    const openResetModal = () => confirmModal.classList.remove("hidden");
-    document.getElementById("btnResetProgressTop").onclick = openResetModal;
-    document.getElementById("btnResetProgressMobile").onclick = openResetModal;
-    document.getElementById("btnCancelReset").onclick = () => confirmModal.classList.add("hidden");
-    document.getElementById("btnConfirmReset").onclick = () => {
-      state.collected.clear();
-      saveProgress();
-      updateProgressUI();
-      if (state.selectedGiftId !== null) selectGift(state.selectedGiftId, false);
+  // === BUTON OLAYLARI ===
+  document.getElementById("toggleSidebarBtn").addEventListener("click", () => {
+    sidebar.classList.toggle("closed");
+    setTimeout(resizeCanvas, 220);
+  });
+
+  document.getElementById("uploadBtn").addEventListener("click", () => {
+    document.getElementById("fileInput").click();
+  });
+  document.getElementById("fileInput").addEventListener("change", (e) => {
+    const file = e.target.files?.[0];
+    if (file) loadImageFromFile(file);
+    e.target.value = "";
+  });
+
+  calBtn.addEventListener("click", () => {
+    const open = calPanel.classList.toggle("open");
+    calBtn.classList.toggle("btn-active", open);
+  });
+  document.getElementById("closeCalBtn").addEventListener("click", () => {
+    calPanel.classList.remove("open");
+    calBtn.classList.remove("btn-active");
+  });
+
+  document.getElementById("closeInfoBtn").addEventListener("click", () => {
+    selectedGiftId = null;
+    infoCard.classList.remove("open");
+    draw();
+  });
+  infoToggleBtn.addEventListener("click", () => {
+    if (selectedGiftId) toggleCollected(selectedGiftId);
+  });
+
+  document.getElementById("resetProgressBtn").addEventListener("click", () => {
+    if (!confirm("Toplanan tüm hediye işaretleri sıfırlansın mı?")) return;
+    collected.clear();
+    localStorage.removeItem(STORAGE_COLLECTED);
+    updateProgress();
+    renderSidebar();
+    if (selectedGiftId) {
+      const sel = RAW_GIFTS.find(g => g.id === selectedGiftId);
+      if (sel) showInfoCard(sel);
+    }
+    draw();
+  });
+
+  document.getElementById("zoomInBtn").addEventListener("click", () => {
+    const r = canvasWrap.getBoundingClientRect();
+    zoomAt(1.3, r.width / 2, r.height / 2);
+  });
+  document.getElementById("zoomOutBtn").addEventListener("click", () => {
+    const r = canvasWrap.getBoundingClientRect();
+    zoomAt(1 / 1.3, r.width / 2, r.height / 2);
+  });
+  document.getElementById("fitAllBtn").addEventListener("click", () => fitToGifts());
+
+  document.getElementById("searchInput").addEventListener("input", (e) => {
+    searchQuery = e.target.value.trim();
+    renderSidebar();
+    draw();
+  });
+
+  document.querySelectorAll(".filter-chip").forEach(chip => {
+    chip.addEventListener("click", () => {
+      document.querySelectorAll(".filter-chip").forEach(c => c.classList.remove("active"));
+      chip.classList.add("active");
+      filterMode = chip.dataset.filter;
       renderSidebar();
-      render();
-      confirmModal.classList.add("hidden");
-      showToast("Tüm ilerleme sıfırlandı.");
-    };
+      draw();
+    });
+  });
 
-    window.addEventListener("resize", resizeCanvas);
+  window.addEventListener("resize", resizeCanvas);
 
-    // Boot
-    window.onload = () => {
-      loadProgress();
-      updateProgressUI();
-      updateRegionBanner();
-      renderSidebar();
-      resizeCanvas();
-      fitGiftsInView(GIFTS, false);
-    };
-  </script>
+  // === BAŞLAT ===
+  syncCalUI();
+  updateProgress();
+  renderSidebar();
+  resizeCanvas();
+  fitToGifts();
+  loadImageFromUrl(["./Tam_Harita.jpg", "./tam_harita.jpg", "./Tam_Harita.png"]);
+})();
+</script>
 </body>
 </html>
